@@ -55,6 +55,7 @@ The allowance comes from the readings the status line keeps (the VS Code wrapper
 - each read the guard flagged in this chat, advised on or refused (a subagent's flags show nothing: the main chat did not make that read);
 - a prompt refused because the folder is kept for another account;
 - a move to another account at a usage limit, in the VS Code panel;
+- a turn stopped at a rate or usage limit, on a failed sign-in, on a billing error or with the account on hold, and a wait at a usage limit that needs you (press Enter, or send a message once it resets);
 - a code map starting to build;
 - a newer Longhaul out, or installed but not loaded in this chat;
 - the first chat's setup line after an install or an update.

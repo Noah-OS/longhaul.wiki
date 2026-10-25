@@ -27,7 +27,7 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 ## Principles
 
 - **Measure before claiming.** No saving is claimed without a repeatable measurement, and a run that shows a cost is written up as a cost ([Measurements](Measurements)).
-- **A usage limit, a crash and a lost link are different stops.** At a usage limit the supervisor asks, moves or waits for the reset. After a crash it reopens the conversation after a countdown that grows each time, and stops reopening when Claude has crashed more than five times in 30 minutes (`LONGHAUL_MAX_REOPENS`, `LONGHAUL_REOPEN_WINDOW`). A lost Remote Control link is reconnected once Claude is idle and the network answers ([Account switching](Account-Switching)).
+- **A usage limit, a crash and a lost link are different stops.** At a usage limit the supervisor asks, moves or waits for the reset. A crash is a non-zero exit that Claude Code's SessionEnd hook did not record as you closing the chat or signing out; after one it reopens the conversation after a countdown that grows each time, and stops reopening when Claude has crashed more than five times in 30 minutes (`LONGHAUL_MAX_REOPENS`, `LONGHAUL_REOPEN_WINDOW`). A lost Remote Control link is reconnected once Claude is idle and the network answers ([Account switching](Account-Switching)).
 - **Integrations are candidates until measured.** Since 0.2.2 Longhaul builds a CodeGraph or Trail-Code map by default, where the program is installed; `LONGHAUL_INDEX=off` turns it off, and whether a map saves tokens is not yet measured ([Code index](Code-Index)). Auto Model guides rather than routes: Claude picks each subagent's model, and a trial measures whether that pays ([Auto Model](Auto-Model)).
 - **The Advisor works inside Claude Code.** Anthropic's [advisor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool) is an API feature. Longhaul's [Advisor experiment](Advisor-Experiment) instead calls a read-only Claude Code subagent on a stronger model, in the same session and on the same account, with no new credential.
 - **Fail open, except where it must not.** A hook that goes wrong lets the call run; the Advisor's check of a consultation denies what it cannot check ([Hooks](Hooks)).
@@ -68,7 +68,7 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 | [Context guard](Context-Guard) | The three rules, warn, block and off, what you see of it, and what blocking costs |
 | [Checkpoints](Checkpoints) | Saving the state, putting it back, the carry after `/clear`, the context reminder, auto-compact and the subagent reminder |
 | [Measurements](Measurements) | The method, the runs so far, the trials, and what is measured next |
-| [Hooks](Hooks) | The nine hooks and the hooks module, what each does, and how to turn them off |
+| [Hooks](Hooks) | The twelve hooks and the hooks module, what each does, and how to turn them off |
 | [Code index](Code-Index) | CodeGraph and Trail-Code: detection, the build, the local exclude, what was measured |
 | [Auto Model](Auto-Model) | Each subagent's model by how hard its job is: the guide, the log, the cap, the modes, the trial |
 | [Advisor experiment](Advisor-Experiment) | A stronger model's review at four decision points, off by default |

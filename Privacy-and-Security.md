@@ -15,7 +15,7 @@ Everything Longhaul keeps is under `~/.longhaul` (or the folder `LONGHAUL_HOME` 
 
 | File | Holds | Written by |
 |---|---|---|
-| `guard/<session>.json`, `guard/<session>+<agent>.json` | the files read in full (path, size, change times, when), per rule how often the guard fired and how many bytes were involved, the context's search count and whether it was told of a code index, and the highest multiple the context reminder (or, for a subagent, the subagent reminder) has said; never a command line, a search pattern or a file's text | the guard hook and the reminder hook |
+| `guard/<session>.json`, `guard/<session>+<agent>.json` | the files read in full (path, size, change times, when), per rule how often the guard fired and how many bytes were involved, the context's search count and whether it was told of a code index, and the highest multiple the context reminder (or, for a subagent, the subagent reminder) has said, and why the session ended (`session_end`: the reason and the time); never a command line, a search pattern or a file's text | the guard hook, the reminder hook and the SessionEnd hook |
 | `checkpoints/<session>.json` | the model's own summary of the conversation, on purpose: goal, next action, decisions, done, in progress, blocked, changed files, verification; 0600, read by the checkpoint hook alone | `/longhaul:checkpoint`, through `longhaul checkpoint save` |
 | `checkpoints/<session>.carry.json`, `<session>.carried.json`, `<session>.from.json` | where and when a checkpoint was saved (the folder and the time, never its text), for the carry after `/clear`; the same, marked carried, with the session it went to; a new session's link to the one it was carried from, for a trial's chains | the save; the checkpoint hook |
 | `checkpoints/<session>.state.json` | the same state as the model wrote it, before the save checks it; made by the Write tool with your default file mode; removed as soon as the save has read it, whether it saved or refused | the model, through `/longhaul:checkpoint` |
@@ -26,6 +26,7 @@ Everything Longhaul keeps is under `~/.longhaul` (or the folder `LONGHAUL_HOME` 
 | `advisor/probe.json`, `advisor/enabled.json`, `advisor/state.json`, `advisor/trace.jsonl`, `advisor/version-cache.json` | the Advisor experiment's gate (the Claude Code version a capability probe passed on, and the advisor models whose switch it saw), your key that turns it on for that version, its per-session and per-task counts, brief hashes and admitted calls, one line per consultation attempt (never a brief's or a reply's text), and the version read from the binary when a transcript gives none | `longhaul advisor record-probe`; `longhaul advisor enable` and `disable`; the advisor hooks |
 | `longhaul.log` (and `.1` at 5 MB) | what Longhaul did and why, one line each: sessions, sizes, reasons; the guard's flags (a path and a size), the reminders, each subagent's model pick (agent type and model), a refused prompt (the folder and the accounts), the compactions, the release check; never message text | every command and hook; the display and auto-compact read it |
 | `config.json` | Auto Model's mode, cap and table; the switching answer the guided `longhaul add` saved | `longhaul models`; `longhaul add` |
+| `stops.json` | per session, the newest 20 turn stops and usage-limit waits Claude Code's hooks named: the hook, the type and the time; never the error's text or the notification's message | `longhaul stop-failure` and `longhaul quota-note` |
 | `autocompact.json` | per session, when auto-compact last compacted it | `longhaul autocompact-note`, which the hooks module runs |
 | `release.json` | when GitHub was last asked, the latest release it named or the kind of error, and the version last said | the release check's runner and the startup hook |
 | `seen.json` | the plugin version whose first chat was told the setup line | the startup hook |
@@ -54,7 +55,7 @@ Outside `~/.longhaul` Longhaul also writes, each time only as said:
 
 - Records are written whole or not at all, through a temporary file and a rename, and readable by you alone.
 - One writer at a time: the OS locks a file per record, and the supervisor holds a lock per conversation.
-- Bounded: a hook has a timeout (5 seconds; the Advisor's check of a consultation, 30); a crashed conversation is reopened after a countdown that grows each time, and Longhaul stops reopening it after more than five crashes in 30 minutes, and says why.
+- Bounded: a hook has a timeout (5 seconds; the Advisor's check of a consultation, 30; SessionEnd's, 2); a crashed conversation is reopened after a countdown that grows each time, and Longhaul stops reopening it after more than five crashes in 30 minutes, and says why.
 - Every hook but the Advisor's check of a consultation fails open: whatever goes wrong, the call runs.
 - Every numeric `LONGHAUL_*` setting survives a typo: the default is used, and `longhaul status` names the setting ignored.
 
