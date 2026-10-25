@@ -3,7 +3,7 @@
 Longhaul claims no saving it has not measured. The guard's block mode is being measured against warn mode and off, so far on two repeatable tasks under one loop and one rule.
 
 > [!NOTE]
-> **So far, no saving shown.** On a task where the guard had nothing to catch, block mode saved nothing; on a task where it denied reads the task needed, it cost 3.5 times the baseline's prompt tokens and four times its requests. What either mode saves in real sessions is the next measurement (a week of real use counted by `inspect`); until that is in, `warn` stays the default and this README recommends neither `warn` nor `block` over `off`.
+> **So far, no saving shown.** On a task where the guard had nothing to catch, block mode saved nothing; on a task where it denied reads the task needed, it cost 3.5 times the baseline's prompt tokens and four times its requests. What either mode saves in real sessions is the next measurement (a week of real use counted by `inspect`); until that is in, `warn` stays the default and Longhaul recommends neither `warn` nor `block` over `off`.
 
 <details>
 <summary><b>The method</b>, written so that a stranger can run it again</summary>
@@ -55,6 +55,19 @@ The second run says what it changes from the first.
 
 **No saving shown, and a cost shown when the whole file is wanted.** Every run scored all five facts, with no tool errors. In block mode the four whole reads were denied and the model paged the same four files through twelve part-reads, each request carrying the growing context: 3.5 times the baseline's median prompt tokens, four times its requests, and longer; every block run made more requests than the baseline's worst, which on its own rules a saving out under the rule above. Read characters did not fall (211,479 against 210,510); they moved from whole reads into parts. The baseline's one high run (703,237 tokens, 7 requests) read with Bash `sed` and `cat` and read again; the other four were at 161,000, below every block run. Warn mode's advice sometimes sent the model back to verify: a median 1.8 times the baseline's, two runs at the baseline's level and two far above. So far, then: on a task where the guard had nothing to catch, block mode saved nothing; on a task where it caught reads the task needed, it cost 3.5 times the tokens and four times the requests.
 
+## Trials on your own work
+
+A controlled run says what a change does on one task. A trial says what it does on your own work, over two weeks. `longhaul trial` runs one, in a terminal; a session is never told its half, and the shim refuses `trial` from inside one.
+
+- **`longhaul trial start [--days N] [--kind checkpoint|models]`** starts a trial, 14 days unless set. While it is on, each conversation falls at random into one of two halves, by a hash of the trial's seed and the conversation's id. A session started by the carry after `/clear` stays in its chain's half, so a chain never mixes halves.
+- **The kinds.** `checkpoint`, the default, gives the "habit" half the [context reminder](Checkpoints#the-context-reminder) (and with it auto-compact and the subagent reminder) and the "usual" half none; the carry after `/clear` works alike in both. `models` gives the "routed" half [Auto Model's](Auto-Model) guide and cap, and the "usual" half neither; both halves keep the reminder.
+- **Long chats count too.** A chat begun before the trial's start counts from the start on, only its lines inside the trial, and stays in its half for the whole trial. `longhaul trial status` and `report` say how many began before.
+- **`longhaul trial report [--json]`**, numbers only: per chain, tokens, the API-price equivalent, compactions, reminders and your rating; per half, subagent requests and cost by model, and redos (the same agent type started again within 10 minutes of a run that ended in an error or with no final answer). Then the rule written in advance, and "saving shown" or "no saving shown".
+- **The rule.** At least 15 chains per half. The treated half's median API-price equivalent per chain 15% or more below the usual half's, its median compactions not higher, and its median rating not lower, counted once both halves have 8 rated chains. A chain under 5 requests (a one-question chat) is dropped from both.
+- **`longhaul trial rate [CHAIN N]`** lists the finished chains without their halves, so you rate them blind, and with `CHAIN N` records a rating from 1 (badly) to 5 (well). `longhaul trial stop` ends a trial early and keeps its record.
+
+The trial's files hold ids, times, halves, ratings and folder paths, never a message's text. The cost figure uses per-model prices fitted to Claude Code's own cost estimates, and the report compares the halves' medians, so the weights between the kinds of token matter more than the level. No trial result is published yet.
+
 ## What is measured, and what comes next
 
 A change counts only if it lowers avoidable usage without lowering the quality of the work, and a cost is reported with the same weight as a saving.
@@ -63,7 +76,8 @@ A change counts only if it lowers avoidable usage without lowering the quality o
 |---|---|
 | The guard: off, warn and block, on two tasks | **Done.** No saving shown; a cost when whole files are wanted (above). |
 | A CodeGraph index, on one question | **Done once.** No saving shown, and a cost ([Code index](Code-Index)). |
-| A week of real use, counted by `inspect` | **Next.** It decides the guard's default. |
-| A code index on three task shapes: a single symbol, a dependency trace across files, a feature across modules | **Planned.** It decides whether `LONGHAUL_INDEX` stays off by default. |
+| A week of real use, counted by `inspect` | **Next.** It decides the guard's default. The guard's log lines now show each flag as it happens. |
+| The checkpoint habit (the reminder, auto-compact, the subagent reminder) against none: a checkpoint trial | **Built; waits.** |
+| Auto Model's guide and cap against neither: a models trial | **Built.** Its result is not in. |
+| A code index on three task shapes: a single symbol, a dependency trace across files, a feature across modules | **Planned.** It decides whether `LONGHAUL_INDEX` stays on by default (on since 0.2.2). |
 | The Advisor against runs without it | **Built; waits.** |
-| Model routing: whether a model chosen per task would pay | **Planned.** It is measured before any is built. |

@@ -7,6 +7,7 @@
 - [Measurements](Measurements)
 - [Hooks](Hooks)
 - [Code index](Code-Index)
+- [Auto Model](Auto-Model)
 - [Advisor experiment](Advisor-Experiment)
 - [Account switching](Account-Switching)
 - [Privacy and security](Privacy-and-Security)

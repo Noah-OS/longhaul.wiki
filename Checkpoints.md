@@ -1,10 +1,52 @@
 ## Checkpoints and recovery
 
-**The checkpoint.** Claude Code's own summary at compaction is made when the context is already full. `/longhaul:checkpoint` has the model save its own structured state at a moment you, or it, choose: the goal, the next action, the decisions, what is done, in progress and blocked, the files changed, and how to verify. Longhaul keeps it private under `~/.longhaul/checkpoints/` and puts it back after a compaction or a resume, with its age and which of the named files changed or went since. It is capped at 1,000 characters per text, 20 entries per list and 8,000 bytes in all, and a save that holds anything shaped like a credential is refused.
+**The checkpoint.** Claude Code's own summary at compaction is made when the context is already full. `/longhaul:checkpoint` has the model save its own structured state at a moment you, or it, choose: the goal, the next action, the decisions, what is done, in progress and blocked, the files changed, and how to verify. Longhaul keeps it private under `~/.longhaul/checkpoints/` and puts it back after a compaction or a resume, with its age and which of the named files changed or went since, and once after a `/clear` (below). It is capped at 1,000 characters per text, 20 entries per list and 8,000 bytes in all, and a save that holds anything shaped like a credential is refused.
 
 A checkpoint is not a copy of the conversation: it is the model's own summary of the state, at most 8,000 bytes, and only what it chose to save. The transcript stays where Claude Code keeps it.
 
-**Recovery, as intended.** Save with `/longhaul:checkpoint` when the state is worth keeping (the model may do it on its own). Then: a compaction, automatic or `/compact`, brings the state back in the same session; `/exit` and later `claude --resume <id>` (or `longhaul -r <id>`) bring it back too, days later included. `/clear` does not: it starts a session with a new id, and the hook looks for that id's checkpoint and finds none; to carry on after a clear, resume the old session by id instead, or save a new checkpoint in the cleared one. A checkpoint is per session id, never per project.
+**Recovery, as intended.** Save with `/longhaul:checkpoint` when the state is worth keeping (the model may do it on its own, and the [context reminder](#the-context-reminder) asks it to). Then:
+
+- a compaction, automatic, `/compact` or [auto-compact's](#auto-compact), brings the state back in the same session;
+- `/exit` and later `claude --resume <id>` (or `longhaul -r <id>`) bring it back too, days later included;
+- `/clear` starts a session with a new id, which has no checkpoint of its own. Longhaul carries over, once, the newest checkpoint saved in the same folder within the last 6 hours, and says so: "Longhaul restored your checkpoint from before /clear (12 min old)." The model is told where it came from, and to ignore it if you have started something new.
+
+**The carry after `/clear`.** The save records the folder it ran in and the time, beside the checkpoint (`<session>.carry.json`), never its text. After a `/clear` the hook takes the newest checkpoint whose folder is the new session's, compared by real path, and marks it carried, so two clears at one moment do not both take it. A checkpoint from another folder never comes back this way, nor one saved before the folder was recorded. `LONGHAUL_CHECKPOINT_CARRY_HOURS` sets the window (6 unless set); `0` or `off` turns the carry off. A checkpoint is still per session id, never per project: the carry is the one bridge.
+
+**An old checkpoint is said to you.** When a compaction or a resume puts back a checkpoint six hours old or more, you are told its age too, not only the model, in the chat and as a pop-up: "Longhaul put back a checkpoint from 9 h ago: it may be out of date. If it is, ask Claude to save a fresh one with /longhaul:checkpoint." A stale one is then not followed unseen.
+
+## The context reminder
+
+Every request carries the whole context again, so a long conversation costs more with each turn. When the context passes 200,000 tokens, and again at each further 200,000, Longhaul does two things:
+
+- **You see one line** (the terminal shows it; in the VS Code panel the [display](Usage-Report#the-longhaul-display) shows a pop-up): "Longhaul: this conversation's context is about 412k tokens, and every request carries all of it again. To start fresh without losing the thread: /longhaul:checkpoint, then /clear. The checkpoint comes back."
+- **The model is asked** to save a checkpoint at its next natural stopping point, not in the middle of an edit or a test run, and in any case before it ends its turn; then to tell you so in one line, since the VS Code panel shows no hook message; then to carry on.
+
+It reaches the model on your prompts (a `UserPromptSubmit` hook) and during unattended work, on its `Read` and `Bash` calls (the guard's hook, whatever `LONGHAUL_GUARD` is). Each multiple is said once. **The count starts again after a compaction:** once the context falls more than one threshold below the last reminder, or under half the threshold, it is reminded at 200,000, 400,000 and so on of the new context. A smaller drop, as when Claude Code clears old tool results, changes nothing. Each reminder is one log line, with the size.
+
+`LONGHAUL_CHECKPOINT_AT` sets the threshold, in tokens; `off` turns it off. In a checkpoint trial's "usual" half no reminder is given ([Trials](Measurements#trials-on-your-own-work)).
+
+## Auto-compact
+
+Claude has no tool to run `/compact`, so a saved checkpoint used to leave the context as large as it was. Once the reminder has fired and Claude has saved this chat's checkpoint after it, Longhaul runs `/compact` once, at the end of that turn. The conversation goes on from a small context, and the checkpoint comes back right after the compaction.
+
+- At most once per reminder, and never twice in ten minutes for one chat.
+- Only at the end of an answered turn of the main conversation; a turn you interrupt leaves it for the next one, and a subagent's turn is not the chat's.
+- Logged (`autocompact: compacted <session> after its checkpoint (the context was 609,154)`) and shown as a pop-up: "compacted this chat after its checkpoint (609k tokens); the checkpoint comes back now".
+- `LONGHAUL_AUTO_COMPACT=off` turns it off.
+
+It works through Claude Code's plugin modules (`hooks/autocompact.ts`), which read Longhaul's log for this chat's reminder and save. A module just loaded, at a chat's start or after `/reload-plugins`, also reads the last fifteen minutes of the log on its first turn, so a reminder and a save made in that turn are not missed; its own log line keeps a replay from compacting twice. In one live check in the terminal, a conversation of about 610,000 tokens was compacted to about 21,000 right after its save, with no one typing anything; it has since been seen in the terminal and in the VS Code panel alike.
+
+## Long subagent runs
+
+A subagent has its own context, and each of its requests re-reads all of it. Long runs are the costly ones: in one person's real work subagents made most of the cost, and one run made about 350 requests at about 470,000 tokens each. Longhaul's reminder and auto-compact are the main conversation's; a subagent gets its own reminder.
+
+When a subagent's own context passes 150,000 tokens, Longhaul tells that subagent, at its next file read or shell command, to finish the step it is on and stop, and to report back what it has done, what is left and what the next agent needs to know. The main conversation can then hand the rest to a fresh subagent.
+
+- The size is read from the subagent's own transcript; the multiple said is kept in its own guard record.
+- Once per multiple of the threshold per run; the count starts again after the subagent's own compaction, as the main reminder's does.
+- Nothing is said to you or to the main conversation. Each reminder is one log line, with the agent type and the size.
+- `LONGHAUL_SUBAGENT_AT` sets the size, in tokens (150,000 unless set); `off` turns it off. `longhaul doctor` shows the setting, and `/longhaul:inspect` how many subagents were told and the highest size.
+- It reaches a subagent only on its `Read` and `Bash` calls; one that makes neither is not told. In a checkpoint trial's "usual" half it is not given.
 
 ## What a checkpoint holds
 
@@ -23,4 +65,4 @@ The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and 
 }
 ```
 
-The save refuses a field over its cap (1,000 characters per text, 20 entries per list, 8,000 bytes in all) or anything shaped like a credential, and names the field. Only the main conversation saves one; a subagent reports its state to its caller instead.
+The save refuses a field over its cap (1,000 characters per text, 20 entries per list, 8,000 bytes in all) or anything shaped like a credential, and names the field. Only the main conversation saves one; a subagent reports its state to its caller instead. The skill has the model write the state with the Write tool to a file under `~/.longhaul/checkpoints/`, which the skill may do without a permission prompt, and the save removes that file once it has read it. In a print-mode run (`claude -p`) the Write tool is denied, so no checkpoint is saved there.

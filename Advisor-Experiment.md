@@ -30,4 +30,4 @@ Turning it off takes either of these:
 - `longhaul advisor disable`, which always works;
 - unsetting the switch.
 
-`longhaul advisor status` says whether it is on and why not. Its value is not measured yet: a benchmark against runs without it is built and waits.
+`longhaul advisor status` says whether it is on and why not. `LONGHAUL_ADVISOR_VERSION_TIMEOUT` sets how long the gate waits for `claude --version` (2 seconds unless set). While it is fully on, a line naming the four decision points is added to each prompt's context. [Auto Model](Auto-Model) never touches a consultation's model. Its value is not measured yet: a benchmark against runs without it is built and waits.
