@@ -21,13 +21,13 @@
 - An executor that sets out to get around the check could do so. It could write under `~/.longhaul` with its own tools, or forge an admission line while every hook is down. Nothing guards those files against the session's own writes.
 - The experiment has been probed on Claude Code 2.1.307 only, with Opus and Fable as advisors, and its value is unmeasured.
 - The index built for you is on by default and its saving is not measured. It has been seen live once, with CodeGraph on one Mac (Claude Code 2.1.306, 2026-10-22: the init started at a new session, exit 0 after 6.2 s, `git status` clean, nothing left running); Trail's init as Longhaul runs it has not been seen live, and it writes a hook into each repository's `.claude/settings.json`; a repository that ships a `.codegraph/` or `.trail/` folder is taken as mapped, whatever its hooks do; a program is found only on the PATH Claude Code was started with (the desktop app reads your shell profile for PATH, so one installed through nvm is found there when nvm's setup is in the profile); not checked in the desktop app or VS Code, nor on Linux.
-- The advanced feature: the question at a real limit has been seen only against a fake Claude; Claude Code 2.1.304 is untested at a limit; `ask` asks nobody in `longhaul pipe` or the VS Code panel, so there the conversation stays where it is; a real crash's exit code has not been observed; a resumed conversation's return to its last account has been seen only against the fake Claude; the lock files in `locks/` stay (empty; the OS releases the lock).
+- The advanced feature: the question at a real limit, and a yes carrying the chat on on the other account, have been seen live once, on Claude Code 2.1.310 (a weekly limit, 2026-10-26); 2.1.304 to 2.1.309 were not each seen at a limit; `ask` asks nobody in `longhaul pipe` or the VS Code panel, so there the conversation stays where it is; a real crash's exit code has not been observed; a resumed conversation's return to its last account has been seen only against the fake Claude; the lock files in `locks/` stay (empty; the OS releases the lock).
 
 ## Risks, and how they are handled
 
 | Risk | How Longhaul handles it |
 |---|---|
-| Claude Code changes a file the supervisor reads | Checked on named versions (2.1.295 to 2.1.303); on any other, `longhaul` says it has not been checked, and Claude runs as normal. |
+| Claude Code changes a file the supervisor reads | Checked on named versions (2.1.295 to 2.1.310); on any other, `longhaul` says it has not been checked, and Claude runs as normal. |
 | A compaction loses the task's state | The checkpoint, put back with its age and the files changed since. |
 | The guard costs more than it saves | Warn by default; block is opt-in, and measured at a cost when whole files are wanted ([Measurements](Measurements)). |
 | A hook stops a call it should not | Every hook but one fails open; a part read is never checked; `LONGHAUL_GUARD=off` turns the guard off. |

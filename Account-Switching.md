@@ -1,7 +1,7 @@
 ## Advanced, experimental: carry on across your subscriptions (opt-in)
 
 > [!WARNING]
-> Off unless you turn it on, and experimental: the supervisor's behaviour at a real usage limit, after a real crash and across a real account change has been exercised against a fake Claude and in short live checks, not yet end to end on real sessions (see [Limitations](Limitations)). It moves one person's own conversation between that person's own subscriptions, never an account between people; read your subscriptions' terms and decide for yourself.
+> Off unless you turn it on, and experimental: the supervisor's behaviour at a real usage limit, after a real crash and across a real account change has been exercised against a fake Claude and in short live checks, one of them at a real weekly limit on Claude Code 2.1.310 (the stop, the question, the move), not yet end to end on long real sessions (see [Limitations](Limitations)). It moves one person's own conversation between that person's own subscriptions, never an account between people; read your subscriptions' terms and decide for yourself.
 
 If you have more than one Claude subscription, `longhaul`, the terminal command, not the plugin, runs `claude` in your terminal with Remote Control on and watches it. At a usage limit it closes Claude, and then:
 
