@@ -9,8 +9,10 @@ Why it matters: a subagent on a larger model costs more for every request it mak
 At each start of the main conversation, at a compaction, a `/clear` and a resume, Longhaul adds this paragraph to the model's context:
 
 ```text
-Longhaul: when you start a subagent (Agent or Task), set its `model` by how hard its job is: `haiku` for lookups, listing, reading and summarizing, and small mechanical edits; `sonnet` for ordinary implementation, tests, refactors in a few files and routine reviews; `opus` for design and architecture, hard or long debugging, security review, work across many files, or anything where a wrong answer is costly. When unsure, `sonnet`. Set it on every call.
+Longhaul: when you start a subagent (Agent or Task), set its `model` by how hard its job is: `haiku` for lookups, listing, reading and summarizing, and small mechanical edits; `sonnet` for ordinary implementation, tests, refactors in a few files and routine reviews; `opus` for design and architecture, hard or long debugging, security review, work across many files, or anything where a wrong answer is costly; `fable` only for a decision that is hard to undo, the review before a release, or a problem Opus has failed at twice: at most one Fable run per task, and say why. If a run's work fails its tests twice, start the next run one model higher, not again on the same one. When unsure, `sonnet`. Set it on every call.
 ```
+
+Up to 0.2.7 the guide named `haiku`, `sonnet` and `opus` only. From 0.2.8 it names `fable` too, for those few jobs, and the step up after two failures. Longhaul itself still never raises a subagent's model, and a cap lowers a Fable call.
 
 Claude then sets each subagent's model itself, on its `Agent` or `Task` call. Subagents are not given the guide. It comes with the startup hook and the checkpoint hook, whatever `LONGHAUL_GUARD` is, and its giving is one log line.
 
