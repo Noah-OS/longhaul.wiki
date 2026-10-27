@@ -76,7 +76,8 @@ A change counts only if it lowers avoidable usage without lowering the quality o
 |---|---|
 | The guard: off, warn and block, on two tasks | **Done.** No saving shown; a cost when whole files are wanted (above). |
 | A CodeGraph index, on one question | **Done once.** No saving shown, and a cost ([Code index](Code-Index)). |
-| A week of real use, counted by `inspect` | **Next.** It decides the guard's default. The guard's log lines now show each flag as it happens. |
+| The output filter, replayed on the author's two largest chats | **Done.** `lossless` would cut 0.6% of the Bash output and `on` about 1%; after about a fifth of `on`'s cuts, Claude's next three calls used a word only the cut lines held. `on` stays off. |
+| A week of real use, counted by `inspect` | **Next.** It decides the guard's default and the output filter's level. The guard's log lines now show each flag as it happens. |
 | The checkpoint habit (the reminder, auto-compact, the subagent reminder) against none: a checkpoint trial | **Built; waits.** |
 | Auto Model's guide and cap against neither: a models trial | **Built.** Its result is not in. |
 | A code index on three task shapes: a single symbol, a dependency trace across files, a feature across modules | **Planned.** It decides whether `LONGHAUL_INDEX` stays on by default (on since 0.2.2). |

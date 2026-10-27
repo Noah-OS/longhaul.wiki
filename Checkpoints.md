@@ -1,8 +1,12 @@
 ## Checkpoints and recovery
 
-**The checkpoint.** Claude Code's own summary at compaction is made when the context is already full. `/longhaul:checkpoint` has the model save its own structured state at a moment you, or it, choose: the goal, the next action, the decisions, what is done, in progress and blocked, the files changed, and how to verify. Longhaul keeps it private under `~/.longhaul/checkpoints/` and puts it back after a compaction or a resume, with its age and which of the named files changed or went since, and once after a `/clear` (below). It is capped at 1,000 characters per text, 20 entries per list and 8,000 bytes in all, and a save that holds anything shaped like a credential is refused.
+**The checkpoint.** Claude Code's own summary at compaction is made when the context is already full. `/longhaul:checkpoint` has the model save its own structured state at a moment you, or it, choose: the goal, the next action, your own words, the facts it found, the decisions and why, what failed, the files and lines the next step needs, what is done, in progress and blocked, the files changed, and how to verify. Longhaul keeps it private under `~/.longhaul/checkpoints/` and puts it back after a compaction or a resume, with its age and which of the named files changed or went since, and once after a `/clear` (below). It is capped at 1,000 characters per text, 20 entries per list and 16,000 bytes in all, and a save that holds anything shaped like a credential is refused.
 
-A checkpoint is not a copy of the conversation: it is the model's own summary of the state, at most 8,000 bytes, and only what it chose to save. The transcript stays where Claude Code keeps it.
+A checkpoint is not a copy of the conversation: it is the model's own summary of the state, at most 16,000 bytes, and only what it chose to save. The transcript stays where Claude Code keeps it.
+
+**What comes back.** Up to about 9,000 characters, in the order the next turn needs them most: the goal, the next action, your words, the facts, the decisions, what failed, the working set, then what is in progress, blocked, changed, done and how to verify (one without the new lists comes back in its old order when it fits). Whole entries only; when some do not fit, one line says how many of each list stayed in the file, and where, so the model reads them there rather than guess. A fact or a working-set entry that names a file changed since the save ends with `(changed since: <file>)`. (Claude Code passes a hook at most 10,000 characters of text; past that the model would get a file path instead.)
+
+**Nothing carried over is lost by accident.** The skill has the model start from the last checkpoint and keep each of your words and each fact that still holds, word for word. The save then counts the last checkpoint's `owner_said` and `facts` entries missing from the new one, and says so: "3 of the last checkpoint's 12 owner_said and facts entries are not in this one word for word: if any still holds, add it back and save again".
 
 **Recovery, as intended.** Save with `/longhaul:checkpoint` when the state is worth keeping (the model may do it on its own, and the [context reminder](#the-context-reminder) asks it to). Then:
 
@@ -97,13 +101,17 @@ When a subagent's own context passes 150,000 tokens, Longhaul tells that subagen
 
 ## What a checkpoint holds
 
-The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and `next_action` are required texts; the other six are lists of texts and may be empty.
+The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and `next_action` are required texts; the other ten are lists of texts and may be empty. The skill asks for 5,000 to 9,000 characters, with exact ids, `file:line` locations and numbers.
 
 ```json
 {
   "goal": "what this conversation is for, in a sentence or two",
   "next_action": "the one thing to do first when work resumes",
-  "decisions": ["a choice made, and why"],
+  "owner_said": ["2026-10-27: an instruction, preference or correction of the user's, near their own words"],
+  "facts": ["a fact from tool output that would cost work to find again (a root cause, src/app.py:120, an id, a commit, a value, a test count), and where it came from"],
+  "decisions": ["a choice made, because of why"],
+  "tried_failed": ["an approach that failed, and why"],
+  "working_set": ["a file or symbol the next step needs, with its lines: src/app.py 120-180"],
   "done": ["a step finished"],
   "in_progress": ["a step started and not finished, and where it stands"],
   "blocked": ["what waits, and on whom or what"],
@@ -112,4 +120,6 @@ The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and 
 }
 ```
 
-The save refuses a field over its cap (1,000 characters per text, 20 entries per list, 8,000 bytes in all) or anything shaped like a credential, and names the field. Only the main conversation saves one; a subagent reports its state to its caller instead. The skill has the model write the state with the Write tool to a file under `~/.longhaul/checkpoints/`, which the skill may do without a permission prompt, and the save removes that file once it has read it. In a print-mode run (`claude -p`) the Write tool is denied, so no checkpoint is saved there.
+The save refuses a field over its cap (1,000 characters per text, 20 entries per list, 16,000 bytes in all) or anything shaped like a credential, and names the field.
+
+**The schema's version.** A checkpoint that uses any of the four lists added in 0.3.0 (`owner_said`, `facts`, `tried_failed`, `working_set`) is saved as `schema_version` 2; one with only the first eight keys is saved as `schema_version` 1, as before. A Longhaul before 0.3.0, such as another account's older copy, does not put a version 2 checkpoint back, and logs why. Up to 0.2.9 the cap was 8,000 bytes. Only the main conversation saves one; a subagent reports its state to its caller instead. The skill has the model write the state with the Write tool to a file under `~/.longhaul/checkpoints/`, which the skill may do without a permission prompt, and the save removes that file once it has read it. In a print-mode run (`claude -p`) the Write tool is denied, so no checkpoint is saved there.

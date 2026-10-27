@@ -1,7 +1,7 @@
 **Longhaul** keeps the thread in long Claude Code sessions: Claude saves where it is, Longhaul compacts, and the work picks up after a compaction, a resume or `/clear`. It also shows where a conversation's tokens went, and flags the tool calls that put a big file into the context whole or a file the context already holds. It is a Claude Code plugin and a terminal command in one Python file (plus a two-file VS Code launcher and a read-only display module for Claude Code's own status entry and pop-ups), standard library only. This wiki holds the detail; the [README](https://github.com/Noah-OS/longhaul#readme) is the short version.
 
 > [!NOTE]
-> The wiki describes the code on the default branch and is not versioned with it. For a release, the [changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md) and the [release notes](https://github.com/Noah-OS/longhaul/releases) are the record. This text matches 0.2.9.
+> The wiki describes the code on the default branch and is not versioned with it. For a release, the [changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md) and the [release notes](https://github.com/Noah-OS/longhaul/releases) are the record. This text matches 0.3.0.
 
 ## Vision
 
@@ -13,11 +13,11 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 
 | Outcome | Where Longhaul stands |
 |---|---|
-| You can see where a conversation's usage went, measured apart from estimated | **Done.** [`inspect`](Usage-Report) names each number's source and how sure it is, and shows the subagents by agent type and model. |
-| Work picks up from an explicit checkpoint, not only from the conversation's summary | **Done.** [The checkpoint](Checkpoints) comes back after a compaction or a resume, and once after `/clear`. |
+| You can see where a conversation's usage went, measured apart from estimated | **Done.** [`inspect`](Usage-Report) names each number's source and how sure it is, shows the subagents by agent type and model, and, since 0.3.0, where the context cost more than its size. |
+| Work picks up from an explicit checkpoint, not only from the conversation's summary | **Done.** [The checkpoint](Checkpoints) comes back after a compaction or a resume, and once after `/clear`; since 0.3.0 it keeps your words, the facts found and what failed. |
 | A long conversation stays small without losing the thread | **Built; the saving is not measured yet.** The context reminder asks Claude to save a checkpoint, then Longhaul compacts once; a long subagent run is told to finish its step and report back ([Checkpoints](Checkpoints)). |
 | Each subagent runs on a model that fits its job | **Built; the saving is not measured yet.** [Auto Model](Auto-Model) gives Claude a short guide and logs every pick; a models trial measures it. |
-| Exploration reads less of what it does not need | **Partly.** [The guard](Context-Guard) flags the costliest reads, warn by default, and shows each flag; [no saving is measured yet](Measurements). |
+| Exploration reads less of what it does not need | **Partly.** [The guard](Context-Guard) flags the costliest reads, warn by default, and shows each flag; [the output filter](Context-Guard#the-output-filter) runs in shadow, counting what it would cut; [no saving is measured yet](Measurements). |
 | You can see what is set up, and what to do next | **Done.** [`longhaul doctor`](Installation#check-the-setup) is a read-only checklist; the first chat after an install or an update points to it. |
 | Each optimisation is judged by the work's result, not by a token count | **Done for the guard.** The index, Auto Model and the Advisor have trials or benchmarks planned, under way or waiting ([Roadmap](Roadmap)). |
 | Long work carries on after a usage limit, a crash or a lost link | **Experimental.** [The supervisor](Account-Switching) is opt-in, checked against a fake Claude and in short live checks. |
@@ -41,7 +41,7 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 - A Claude Code plugin and a terminal command: the usage report, the guard, the checkpoint, the status line and its ledger, the display.
 - Measuring usage and context from what Claude Code writes, each number with its source.
 - Structured checkpoints, putting them back, and keeping a long conversation small: the context reminder, auto-compact, the subagent reminder.
-- Guiding code exploration: the guard's advice, the code-index note, the index build.
+- Guiding code exploration: the guard's advice, the code-index note, the index build; the output filter, measured before it cuts anything.
 - Guiding each subagent's model: Auto Model's guide, its optional cap, its log.
 - Setup and updates: `longhaul doctor`, the release notice, `longhaul update`.
 - Optional, switchable integrations: CodeGraph, Trail-Code, the Advisor experiment.
@@ -65,10 +65,10 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 |---|---|
 | [Installation](Installation) | Requirements, the plugin and the Advisor's plugin, the terminal command and the status line, the doctor, updates, uninstalling, supported platforms |
 | [Usage report](Usage-Report) | `inspect`, the status line, the ledger, the Longhaul display, and what each number means |
-| [Context guard](Context-Guard) | The three rules, warn, block and off, what you see of it, and what blocking costs |
+| [Context guard](Context-Guard) | The three rules, warn, block and off, what you see of it, and what blocking costs; a subagent's long wait; the output filter |
 | [Checkpoints](Checkpoints) | Saving the state, putting it back, the carry after `/clear`, the context reminder, auto-compact and the subagent reminder |
 | [Measurements](Measurements) | The method, the runs so far, the trials, and what is measured next |
-| [Hooks](Hooks) | The thirteen hooks and the hooks module, what each does, and how to turn them off |
+| [Hooks](Hooks) | The fourteen hooks and the hooks module, what each does, and how to turn them off |
 | [Code index](Code-Index) | CodeGraph and Trail-Code: detection, the build, the local exclude, what was measured |
 | [Auto Model](Auto-Model) | Each subagent's model by how hard its job is: the guide, the log, the cap, the modes, the trial |
 | [Advisor experiment](Advisor-Experiment) | A stronger model's review at four decision points, off by default |

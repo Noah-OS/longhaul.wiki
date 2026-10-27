@@ -2,9 +2,9 @@
 
 You need Claude Code (`claude`) and `python3` on your PATH. Longhaul is one Python file with no dependencies; nothing is pip-installed. A plugin runs code with your privileges, so read `hooks/hooks.json`, the hooks module (`hooks/index.ts`, `hooks/display.ts`, `hooks/autocompact.ts`), `bin/longhaul`, the three `skills/*/SKILL.md` and `longhaul.py` before you install it, and `plugins/longhaul-advisor/` before you add the Advisor's plugin. Where CodeGraph or Trail-Code is installed, Longhaul also runs their init in the git repositories you open, by default (`LONGHAUL_INDEX=off` turns it off), and Trail's init writes a SessionStart hook into the repository's `.claude/settings.json`, which, committed, runs for everyone who opens a clone (see [A code index, built for you](Code-Index)).
 
-**The plugin** installs with the two commands in [Quick start](https://github.com/Noah-OS/longhaul#quick-start), or runs without installing from a checkout with `claude --plugin-dir /path/to/longhaul`. In a session, `/plugin install` opens the plugin's details so you can review it and choose a scope; it does not install outright. The marketplace add needs `git` on your machine; it writes the marketplace to `extraKnownMarketplaces` in your `~/.claude/settings.json` and to Claude Code's own `~/.claude/plugins/` records, and installing records the plugin as enabled there too: Claude Code's own steps, not Longhaul's.
+**The plugin** installs with the two commands in [Quick start](https://github.com/Noah-OS/longhaul#quick-start), typed in Claude Code in a terminal. In the VS Code panel, type `/plugins`, add `Noah-OS/longhaul` in the **Marketplaces** tab, then install Longhaul from the **Plugins** tab with **Install for you**; or open `vscode://anthropic.claude-code/install-plugin?plugin=longhaul&marketplace=Noah-OS/longhaul` in VS Code, which takes you to the same choice. Or it runs without installing from a checkout with `claude --plugin-dir /path/to/longhaul`. In a session, `/plugin install` opens the plugin's details so you can review it and choose a scope; it does not install outright. The marketplace add needs `git` on your machine; it writes the marketplace to `extraKnownMarketplaces` in your `~/.claude/settings.json` and to Claude Code's own `~/.claude/plugins/` records, and installing records the plugin as enabled there too: Claude Code's own steps, not Longhaul's.
 
-**The Advisor's plugin.** The [Advisor experiment](Advisor-Experiment)'s skill and agent are a second plugin in the same marketplace, `longhaul-advisor`, which declares a dependency on `longhaul`; `/plugin install longhaul-advisor@longhaul` adds it. Leave it out unless you mean to run the experiment: Longhaul's always-on cost in a session's context is about 377 tokens without it, and `longhaul-advisor` adds about 291. The hooks that check a consultation are Longhaul's, and run whether it is installed or not.
+**The Advisor's plugin.** The [Advisor experiment](Advisor-Experiment)'s skill and agent are a second plugin in the same marketplace, `longhaul-advisor`, which declares a dependency on `longhaul`; `/plugin install longhaul-advisor@longhaul` adds it. Leave it out unless you mean to run the experiment: Longhaul's always-on cost in a session's context is about 400 tokens without it, and `longhaul-advisor` adds about 291. The hooks that check a consultation are Longhaul's, and run whether it is installed or not.
 
 The plugin gives you:
 
@@ -64,7 +64,7 @@ After the checklist the doctor prints a `# Compact instructions` block to paste 
 **The first chat after an install or an update** says how much is set up and points to the doctor, once per version, in the terminal and as a pop-up:
 
 ```text
-Longhaul 0.2.9 is on: 7 of 8 quick checks pass. Type /longhaul:doctor for the full list and what's left.
+Longhaul 0.3.0 is on: 7 of 8 quick checks pass. Type /longhaul:doctor for the full list and what's left.
 ```
 
 That count is of the quick checks alone: the ones that run no program, list no process and ask no network, so the hook stays fast. The doctor's own count has more lines.

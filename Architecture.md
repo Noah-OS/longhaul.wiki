@@ -1,6 +1,6 @@
 ## How it fits together
 
-Thirteen hooks, one hooks module, three skills and `longhaul.py`, and a second plugin, `longhaul-advisor`, with the Advisor experiment's skill and agent. Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display and auto-compact) runs inside Claude Code and only reads; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
+Fourteen hooks, one hooks module, three skills and `longhaul.py`, and a second plugin, `longhaul-advisor`, with the Advisor experiment's skill and agent. Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display and auto-compact) runs inside Claude Code and only reads; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
 
 ```mermaid
 flowchart LR
@@ -17,6 +17,7 @@ flowchart LR
 
     subgraph code["longhaul.py"]
         guard["guard<br/>warn, block or off;<br/>the reminders"]
+        filter["output filter<br/>shadow, lossless, on or off"]
         reminder["reminder"]
         accountcheck["account check"]
         restore["checkpoint<br/>puts the state back"]
@@ -32,6 +33,7 @@ flowchart LR
 
     subgraph home["~/.longhaul"]
         records[("guard/")]
+        filters[("filters/, outputs/")]
         checkpoints[("checkpoints/")]
         trace[("advisor/trace.jsonl")]
         ledger[("ledger.jsonl")]
@@ -39,6 +41,7 @@ flowchart LR
     end
 
     calls -- PreToolUse --> guard
+    calls -- "PostToolUse on Bash" --> filter
     prompts -- UserPromptSubmit --> reminder
     prompts -- UserPromptSubmit --> accountcheck
     starts -- "SessionStart:<br/>startup, compact, clear" --> guard
@@ -50,6 +53,8 @@ flowchart LR
     turns --> autocompact
 
     guard --> records
+    filter --> filters
+    guard -- read-backs --> filters
     reminder --> records
     restore -. reads .-> checkpoints
     save --> checkpoints
@@ -64,6 +69,7 @@ flowchart LR
     log -. reads .-> autocompact
 
     records --> report
+    filters --> report
     trace --> report
     ledger --> report
     transcripts --> report
@@ -81,7 +87,7 @@ Every hook fails open but one: whatever goes wrong, the call runs. The one excep
 | Usage report | `inspect`, the status line and its ledger, `usage` ([Usage report](Usage-Report)) | In the plugin |
 | Display | The status entry and the pop-ups inside Claude Code, the VS Code panel included ([The Longhaul display](Usage-Report#the-longhaul-display)) | In the plugin |
 | Context manager | The checkpoint skill and its `SessionStart` hook, the carry after `/clear`, the context reminder, auto-compact, the subagent reminder ([Checkpoints](Checkpoints)) | In the plugin, on |
-| Exploration | The guard: three rules, warn, block or off; each flag logged and shown; the search count and the code-index note ([Context guard](Context-Guard)) | On, advice only |
+| Exploration | The guard: three rules, warn, block or off; each flag logged and shown; the search count and the code-index note; a subagent's long wait; the output filter ([Context guard](Context-Guard)) | On, advice only; the filter in shadow |
 | Subagent models | Auto Model: the guide, every pick logged, an optional cap ([Auto Model](Auto-Model)) | On, a guide |
 | Setup and updates | `longhaul doctor` and `/longhaul:doctor`, the first-chat line, the daily release check, `longhaul update` ([Installation](Installation#check-the-setup)) | In the plugin and the terminal command |
 | Trials | `longhaul trial`: checkpoint and models, on your own work ([Measurements](Measurements#trials-on-your-own-work)) | Built |

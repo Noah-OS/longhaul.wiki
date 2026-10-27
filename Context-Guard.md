@@ -33,4 +33,34 @@ In block mode the line says `refused`; a subagent's line ends `(a subagent)` and
 
 A subagent is its own context, so its first read of a file is never a repeat of the main conversation's; after a compaction or a clear the guard forgets what was read and its search count. `inspect` shows what the guard caught, by rule and in bytes. In a project with a CodeGraph index (`.codegraph/` in the project folder or one above it) the guard also tells the model so, once at a new session's start and once more in any context whose count of Bash searches (`grep`, `rg`, `ag`, `find`, `fd`) reaches twenty; it counts searches and never denies one. It never installs a program; where CodeGraph or Trail-Code is installed and the repository has no map, the startup hook builds the map for you, unless `LONGHAUL_INDEX=off` (see [A code index, built for you](Code-Index)).
 
-The guard's hook on `Read` and `Bash` also carries two things that are not the guard's: the [context reminder](Checkpoints#the-context-reminder) and the [subagent reminder](Checkpoints#long-subagent-runs). And its startup hook gives [Auto Model's guide](Auto-Model). `LONGHAUL_GUARD=off` stops the three rules, the search count and the index note, not those.
+The guard's hook on `Read` and `Bash` also carries three things that are not the guard's: the [context reminder](Checkpoints#the-context-reminder), the [subagent reminder](Checkpoints#long-subagent-runs), and the count of the [output filter](#the-output-filter)'s saved outputs read back. And its startup hook gives [Auto Model's guide](Auto-Model). `LONGHAUL_GUARD=off` stops the three rules, the search count, the index note and the [wait advice](#a-subagents-long-wait), not those.
+
+## A subagent's long wait
+
+A subagent's prompt cache lasts 5 minutes. A request after a longer pause writes its whole context to the cache again, at a higher price than reading it. So when a subagent's `Bash` call could hold it longer than 270 seconds, the guard tells it to run the command with `run_in_background` and check back in steps under 4 minutes:
+
+- a `timeout` over 270 seconds;
+- or, with no timeout given and Claude Code's default timeout over 270 seconds (`BASH_DEFAULT_TIMEOUT_MS`), a `sleep` of 270 seconds or more, or a loop that sleeps.
+
+It is advice, in block mode too: the call goes ahead. A call already in the background is not flagged, and neither is the main conversation's: on a subscription its cache lasts an hour. Each time is one log line naming the session, never the command (`guard: advised on a long wait in <session> (a subagent)`), and `inspect` counts them in its Guard section.
+
+## The output filter
+
+After each `Bash` call, a [`PostToolUse` hook](Hooks) can hand Claude a shorter output in the same shape. The command itself is never changed. `LONGHAUL_FILTERS` sets how far it goes:
+
+| Level | What happens |
+|---|---|
+| **shadow** | The default. Nothing changes; the hook logs, by size alone, what `lossless` and `on` would have cut. |
+| **lossless** | Colour codes go; a progress line redrawn in place keeps its last state; three or more identical lines in a row become one, marked `[×n]`; grep's matches are grouped under each file's name; in a search's or a listing's output, a long folder every path starts with is said once. Nothing is lost. |
+| **on** | The lossless steps, then: passed tests (pytest, jest, vitest, mocha, `npm test`, `go test`, `cargo test`), and install, build and download progress (pip, npm, pnpm, yarn and bun, cargo, go, docker, brew); and, past 12,000 characters, the middle of the output, keeping the first 7,000 and the last 2,000. |
+| **off** | Nothing. The hook stops after a Python start. |
+
+Claude Code hands a hook's shorter output on since 2.1.310; on an older version the output stays whole.
+
+**What `on` never loses.** Together, the lossy steps leave out 4,096 characters or more of an output, or nothing. Before they leave anything out, the whole output is saved to `~/.longhaul/outputs/<session>/<call>.txt`, readable by you alone. The store holds at most 200 MB: when it is full, nothing more is cut, and nothing is removed early to make room. A saved output older than 7 days is removed at the next save; after you leave `on`, the files stay until you remove `~/.longhaul/outputs`. One line in the output says how many lines are not shown, how many of them mention an error, a failure or a warning, and, when they are one run, the `sed -n` command that reads them, or else the saved file's path. When Claude reads a saved output back, the guard's hook counts it for each step that cut it. A step whose cuts were read back 30% of the time or more, after 10 cuts, stops cutting.
+
+**What it leaves alone.** A file Claude asked to print (`cat`, `sed`, `head`, `tail`, `less`, `bat`, `xxd` and the like, through `sudo`, `xargs` or `bash -c` too); a diff (`git diff`, `git show`, `diff`, `delta`); an output in a format chosen on the command line (`--json`, `--format`, `--porcelain`, `jq`); a command in the background; an output under 1,500 characters; a command that reads a saved output. And every call while RTK's own hook is in Claude Code's settings: then RTK filters, and Longhaul steps aside.
+
+**What it costs, and what it would save.** After a `Bash` call with 1,500 characters of output or more, the hook adds about 90 ms on a quiet Mac, in shadow too; most of it is Python's start and Longhaul's import, and the filtering itself took 7–34 ms. Shorter output costs a Python start alone. `/longhaul:inspect` replays a chat's Bash output through both levels at no cost, and shows what the hook logged ([Usage report](Usage-Report)). On the author's two largest chats, `lossless` would cut 0.6% of the Bash output and `on` about 1%. After about a fifth of the outputs `on` would have cut, Claude's next three calls used a word only the cut lines held. So `on` stays off by default, and shadow counts a week of real use first.
+
+Its rules are learned from [RTK](https://github.com/rtk-ai/rtk) and [caveman](https://github.com/juliusbrussee/caveman), and rebuilt in Python; Longhaul runs neither.
