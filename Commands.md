@@ -6,7 +6,8 @@ Every command of the terminal command, `longhaul`; `longhaul -h` prints the full
 | `longhaul usage [--days N]` | Each account's allowance, and the work per task and account | Yes |
 | `longhaul status` | The accounts, who each is signed in as, where each may be used, the accounts this folder may use, the recorded limits, the links, the Claude Code version check and the switching mode | Yes |
 | `longhaul doctor` | What is set up and what to do next, one line each with ✔, ✘ or ⚠ and the next step; it only reads ([Check the setup](Installation#check-the-setup)) | Yes, and as `/longhaul:doctor` |
-| `longhaul statusline` | The status line command, set in your own `~/.claude/settings.json` | Claude Code runs it |
+| `longhaul statusline` | The status line command | Claude Code runs it |
+| `longhaul statusline install [--yes]`, `longhaul statusline uninstall` | Sets Claude Code's status line to `~/.local/bin/longhaul statusline` in `settings.json`, with a copy of the file kept and the line test-run, and asks before it replaces one of yours; or puts back the line before it ([Install](Installation#install)) | No |
 | `longhaul checkpoint save [ID] [--file PATH]` | Saves the model's state; `/longhaul:checkpoint` runs it | Yes |
 | `longhaul models [guide\|on\|off\|trial]` | Auto Model's mode; with nothing after it, the mode, the guide, the cap and the table ([Auto Model](Auto-Model)) | No |
 | `longhaul models cap MODEL\|off` | Keeps every subagent at or below MODEL where the guide is given, or no cap | No |
@@ -17,7 +18,7 @@ Every command of the terminal command, `longhaul`; `longhaul -h` prints the full
 | `longhaul advisor status` | Whether the Advisor experiment is on, and why not | Yes |
 | `longhaul advisor record-probe EVIDENCE` | Records a capability probe that passed; turns nothing on | No |
 | `longhaul advisor enable`, `longhaul advisor disable` | Writes, or removes, the key the Advisor's gate needs, for the probe record's version | No; `enable` only from a terminal of your own |
-| `longhaul setup [NAME]` | Links `~/.local/bin/longhaul` to the checkout, and signs in any account that is not signed in as its email | No |
+| `longhaul setup [NAME]` | From the installed plugin, writes `~/.local/bin/longhaul`, a launcher that runs the newest installed Longhaul; from a checkout, links it to the checkout ([Install](Installation#install)). Then signs in any account that is not signed in as its email | No |
 | `longhaul add` | A new account, guided: it asks for each part and explains it, then signs it in; offers the switching question and VS Code's panel | No; in a terminal |
 | `longhaul add NAME EMAIL [--dir PATH] [--repo PATH]...` | The same in one line: its own folder and one browser sign-in; with `--repo`, used only in those repositories, which are then reserved for it | No |
 | `longhaul remove NAME` | Takes an account off the list; its folder and sign-in are kept | No |
@@ -26,5 +27,5 @@ Every command of the terminal command, `longhaul`; `longhaul -h` prints the full
 | `longhaul`, `longhaul -c`, `longhaul -r [ID]` | Runs `claude` with Remote Control on and watches it: a new conversation, the latest one, or one by id ([Account switching](Account-Switching)) | No |
 | `--account NAME`, `--switch ask\|auto\|never`, `--name NAME`, `--no-rc`, `--first FILE`, `-- ARGS` | The supervisor's options; anything after `--` goes to `claude` on every launch | No |
 | `longhaul pipe [--name L] [--account A] [--swap] [--switch MODE] -- ARGS` | Another program drives `claude` over stream-json, on the same accounts | No |
-| `longhaul guard`, `longhaul checkpoint`, `longhaul reminder`, `longhaul account-check`, `longhaul advisor-hook`, `longhaul advisor-result`, `longhaul advisor-note` | The plugin's hooks ([Hooks](Hooks)) | Claude Code runs them |
-| `longhaul autocompact-note SID TOKENS` | Logs a compaction auto-compact made and keeps its time | The hooks module runs it |
+| `longhaul guard`, `longhaul checkpoint`, `longhaul reminder`, `longhaul account-check`, `longhaul advisor-hook`, `longhaul advisor-result`, `longhaul advisor-note`, `longhaul stop-failure`, `longhaul quota-note`, `longhaul session-end`, `longhaul precompact` | The plugin's hooks ([Hooks](Hooks)) | Claude Code runs them |
+| `longhaul autocompact-note SID TOKENS`, `longhaul autocompact-note --before SID` | Logs a compaction auto-compact made and keeps its time; with `--before`, marks the chat just before auto-compact's `/compact`, so the PreCompact line says `by=longhaul` | The hooks module runs it |

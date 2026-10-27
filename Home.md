@@ -1,7 +1,7 @@
 **Longhaul** keeps the thread in long Claude Code sessions: Claude saves where it is, Longhaul compacts, and the work picks up after a compaction, a resume or `/clear`. It also shows where a conversation's tokens went, and flags the tool calls that put a big file into the context whole or a file the context already holds. It is a Claude Code plugin and a terminal command in one Python file (plus a two-file VS Code launcher and a read-only display module for Claude Code's own status entry and pop-ups), standard library only. This wiki holds the detail; the [README](https://github.com/Noah-OS/longhaul#readme) is the short version.
 
 > [!NOTE]
-> The wiki describes the code on the default branch and is not versioned with it. For a release, the [changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md) and the [release notes](https://github.com/Noah-OS/longhaul/releases) are the record. This text matches 0.2.8.
+> The wiki describes the code on the default branch and is not versioned with it. For a release, the [changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md) and the [release notes](https://github.com/Noah-OS/longhaul/releases) are the record. This text matches 0.2.9.
 
 ## Vision
 
@@ -63,12 +63,12 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 
 | Page | What it covers |
 |---|---|
-| [Installation](Installation) | Requirements, the plugin, the terminal command and the status line, the doctor, updates, supported platforms |
+| [Installation](Installation) | Requirements, the plugin and the Advisor's plugin, the terminal command and the status line, the doctor, updates, uninstalling, supported platforms |
 | [Usage report](Usage-Report) | `inspect`, the status line, the ledger, the Longhaul display, and what each number means |
 | [Context guard](Context-Guard) | The three rules, warn, block and off, what you see of it, and what blocking costs |
 | [Checkpoints](Checkpoints) | Saving the state, putting it back, the carry after `/clear`, the context reminder, auto-compact and the subagent reminder |
 | [Measurements](Measurements) | The method, the runs so far, the trials, and what is measured next |
-| [Hooks](Hooks) | The twelve hooks and the hooks module, what each does, and how to turn them off |
+| [Hooks](Hooks) | The thirteen hooks and the hooks module, what each does, and how to turn them off |
 | [Code index](Code-Index) | CodeGraph and Trail-Code: detection, the build, the local exclude, what was measured |
 | [Auto Model](Auto-Model) | Each subagent's model by how hard its job is: the guide, the log, the cap, the modes, the trial |
 | [Advisor experiment](Advisor-Experiment) | A stronger model's review at four decision points, off by default |

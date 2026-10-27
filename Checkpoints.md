@@ -21,9 +21,35 @@ Every request carries the whole context again, so a long conversation costs more
 - **You see one line** (the terminal shows it; in the VS Code panel the [display](Usage-Report#the-longhaul-display) shows a pop-up): "Longhaul: this conversation's context is about 412k tokens, and every request carries all of it again. To start fresh without losing the thread: /longhaul:checkpoint, then /clear. The checkpoint comes back."
 - **The model is asked** to save a checkpoint at its next natural stopping point, not in the middle of an edit or a test run, and in any case before it ends its turn; then to tell you so in one line, since the VS Code panel shows no hook message; then to carry on.
 
-It reaches the model on your prompts (a `UserPromptSubmit` hook) and during unattended work, on its `Read` and `Bash` calls (the guard's hook, whatever `LONGHAUL_GUARD` is). Each multiple is said once. **The count starts again after a compaction:** once the context falls more than one threshold below the last reminder, or under half the threshold, it is reminded at 200,000, 400,000 and so on of the new context. A smaller drop, as when Claude Code clears old tool results, changes nothing. Each reminder is one log line, with the size.
+It reaches the model on your prompts (a `UserPromptSubmit` hook) and during unattended work, on its `Read` and `Bash` calls (the guard's hook, whatever `LONGHAUL_GUARD` is). Each multiple is said once. **The count starts again at each compaction**, whoever compacted: the `SessionStart` hook that runs after a compaction forgets the multiple said, so the new context is reminded at 200,000, 400,000 and so on. Up to 0.2.8 it was forgotten only when a prompt's reading fell more than one threshold below the last reminder, or under half the threshold; when no prompt came between a compaction and the context's regrowth, the next 200,000 crossing was skipped and the next reminder came at 400,000. That fall still starts the count again too. A reading from before the compaction does not count: right after one, the transcript's last response is still the one before it, so the size is read only from after the compaction's line. A smaller drop, as when Claude Code clears old tool results, changes nothing. Each reminder is one log line, with the size, and so is each multiple forgotten.
 
 `LONGHAUL_CHECKPOINT_AT` sets the threshold, in tokens; `off` turns it off. In a checkpoint trial's "usual" half no reminder is given ([Trials](Measurements#trials-on-your-own-work)).
+
+### The check line
+
+Each prompt's reminder hook logs one line in `~/.longhaul/longhaul.log`, whatever it decides, so a reminder that did not come says why:
+
+```text
+reminder check: <session> context=<n> threshold=<n> told=<n> <code>
+```
+
+`context` is the size read, `threshold` the setting in tokens (`off` when it is off), and `told` the highest multiple said before this prompt; `-` stands for a number not read, and `?` for an input with no session id. The code is the outcome:
+
+| Code | Meaning |
+|---|---|
+| `fired` | the context crossed a multiple above the one told: you see the line and the model is asked |
+| `already-reminded` | this multiple was said already |
+| `below-threshold` | under the first multiple |
+| `reset` | the context fell far enough to start the count again |
+| `trial-arm` | the session is in a checkpoint trial's "usual" half |
+| `no-reading` | no response with a size since the last compaction, as in a new chat or right after a compaction |
+| `no-session` | the input names no session |
+| `subagent` | the input is a subagent's, which has its own reminder |
+| `off` | `LONGHAUL_CHECKPOINT_AT=off` |
+| `too-big` | the hook's input was over its limit of 1,000,000 characters |
+| `error` | something went wrong; the prompt went through as usual |
+
+Numbers and codes only, never the prompt's text. The reminder on `Read` and `Bash` calls logs no check line.
 
 ## Auto-compact
 
@@ -36,6 +62,27 @@ Claude has no tool to run `/compact`, so a saved checkpoint used to leave the co
 
 It works through Claude Code's plugin modules (`hooks/autocompact.ts`), which read Longhaul's log for this chat's reminder and save. A module just loaded, at a chat's start or after `/reload-plugins`, also reads the last fifteen minutes of the log on its first turn, so a reminder and a save made in that turn are not missed; its own log line keeps a replay from compacting twice. In one live check in the terminal, a conversation of about 610,000 tokens was compacted to about 21,000 right after its save, with no one typing anything; it has since been seen in the terminal and in the VS Code panel alike.
 
+## Compactions, and compact instructions
+
+**Every compaction is one log line**, from a `PreCompact` hook, whoever starts it:
+
+```text
+compaction: <session> trigger=auto by=claude-code checkpoint_age=5400
+```
+
+`trigger` is `auto`, `manual` or `other`; `by` is `longhaul` when auto-compact asked for it, else `claude-code`; `checkpoint_age` is how old this chat's checkpoint is, in seconds, `none` when it has none, or `unusable` for one that would not be put back. So the log shows when Claude Code compacted on its own with no fresh checkpoint saved first. The hook never blocks a compaction and never reads its instructions ([Hooks](Hooks)).
+
+### Compact instructions
+
+When Claude Code compacts on its own, nothing saves a checkpoint first, and its summary keeps what it judges worth keeping. `longhaul doctor` (and `/longhaul:doctor`) ends with a block to paste into your CLAUDE.md, which a compaction reads, so that its summary keeps what a checkpoint keeps:
+
+```text
+# Compact instructions
+When compacting, keep: the goal; the next action; the decisions made and why; the files changed; how to verify the work (the commands and tests).
+```
+
+The paste is yours: Longhaul never writes CLAUDE.md.
+
 ## Long subagent runs
 
 A subagent has its own context, and each of its requests re-reads all of it. Long runs are the costly ones: in one person's real work subagents made most of the cost, and one run made about 350 requests at about 470,000 tokens each. Longhaul's reminder and auto-compact are the main conversation's; a subagent gets its own reminder.
@@ -43,7 +90,7 @@ A subagent has its own context, and each of its requests re-reads all of it. Lon
 When a subagent's own context passes 150,000 tokens, Longhaul tells that subagent, at its next file read or shell command, to finish the step it is on and stop, and to report back what it has done, what is left and what the next agent needs to know. The main conversation can then hand the rest to a fresh subagent.
 
 - The size is read from the subagent's own transcript; the multiple said is kept in its own guard record.
-- Once per multiple of the threshold per run; the count starts again after the subagent's own compaction, as the main reminder's does.
+- Once per multiple of the threshold per run; the count starts again after the subagent's own compaction, once its context has fallen more than one threshold below the last reminder or under half the threshold (the main reminder's rule up to 0.2.8). A reading from before that compaction does not count.
 - Nothing is said to you or to the main conversation. Each reminder is one log line, with the agent type and the size.
 - `LONGHAUL_SUBAGENT_AT` sets the size, in tokens (150,000 unless set); `off` turns it off. `longhaul doctor` shows the setting, and `/longhaul:inspect` how many subagents were told and the highest size.
 - It reaches a subagent only on its `Read` and `Bash` calls; one that makes neither is not told. In a checkpoint trial's "usual" half it is not given.

@@ -15,7 +15,7 @@
 - A chat moved to another account runs on that account's claude.ai sign-in: an artifact the first account owns may be read-only from it, and a claude.ai connector may ask you to sign in again ([Account switching](Account-Switching)).
 - The account check stops a chat's prompts, not the chat: a VS Code tab or a terminal chat started on the wrong account stays open, refused, until you close it and open it again. Whatever the hook cannot read lets the prompt through.
 - The release check asks GitHub once a day; offline or behind a proxy it fails with one log line, and the notice waits for the next day's ask. Claude Code's own auto-update for Longhaul is off by default, so an install updates only when you update it or turn that on.
-- The Advisor experiment's two hooks run on every subagent call and every message to a subagent, about 0.1 s each, even with the experiment off.
+- The Advisor experiment's two hooks run on every subagent call and every message to a subagent, about 0.1 s each, even with the experiment off and without the `longhaul-advisor` plugin.
 - A check that overruns its 30 seconds, or cannot start at all (no `python3`, hooks turned off), lets the call run, by Claude Code's design. The advisor then refuses for want of an admission line. That refusal is the agent following its own instructions, not code. It runs on the executor's model and is traced as `unadmitted` when the result hook runs.
 - A workflow that builds the advisor's name while it runs, rather than naming it, is not seen by the hook. Only the advisor's own refusal stops it. The Workflow tool's hook input has not been probed.
 - An executor that sets out to get around the check could do so. It could write under `~/.longhaul` with its own tools, or forge an admission line while every hook is down. Nothing guards those files against the session's own writes.
@@ -31,7 +31,7 @@
 | A compaction loses the task's state | The checkpoint, put back with its age and the files changed since. |
 | The guard costs more than it saves | Warn by default; block is opt-in, and measured at a cost when whole files are wanted ([Measurements](Measurements)). |
 | A hook stops a call it should not | Every hook but one fails open; a part read is never checked; `LONGHAUL_GUARD=off` turns the guard off. |
-| The Advisor raises the cost | Off by default; capped per task and per session; refused when the 5-hour window is nearly full; every attempt traced. |
+| The Advisor raises the cost | Off by default, and a plugin of its own, so left out it costs no context; capped per task and per session; refused when the 5-hour window is nearly full; every attempt traced. |
 | Two writers at once | One writer at a time per record, by an OS file lock; records written whole or not at all. |
 | A number misleads | Each heading names where its numbers came from and how sure they are. |
 | A map is stale or wrong | Longhaul builds a missing map once, and rebuilds one that went after a good build; keeping a map current is the indexer's job. A map folder in your home folder no longer counts for the projects under it. |

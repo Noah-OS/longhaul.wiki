@@ -1,6 +1,6 @@
 ## How it fits together
 
-Twelve hooks, one hooks module, four skills, one agent and `longhaul.py`. Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display and auto-compact) runs inside Claude Code and only reads; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
+Thirteen hooks, one hooks module, three skills and `longhaul.py`, and a second plugin, `longhaul-advisor`, with the Advisor experiment's skill and agent. Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display and auto-compact) runs inside Claude Code and only reads; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
 
 ```mermaid
 flowchart LR

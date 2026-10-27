@@ -1,18 +1,44 @@
 ## Install
 
-You need Claude Code (`claude`) and `python3` on your PATH. Longhaul is one Python file with no dependencies; nothing is pip-installed. A plugin runs code with your privileges, so read `hooks/hooks.json`, the hooks module (`hooks/index.ts`, `hooks/display.ts`, `hooks/autocompact.ts`), `bin/longhaul`, the four `skills/*/SKILL.md`, `agents/advisor.md` and `longhaul.py` before you install it. Where CodeGraph or Trail-Code is installed, Longhaul also runs their init in the git repositories you open, by default (`LONGHAUL_INDEX=off` turns it off), and Trail's init writes a SessionStart hook into the repository's `.claude/settings.json`, which, committed, runs for everyone who opens a clone (see [A code index, built for you](Code-Index)).
+You need Claude Code (`claude`) and `python3` on your PATH. Longhaul is one Python file with no dependencies; nothing is pip-installed. A plugin runs code with your privileges, so read `hooks/hooks.json`, the hooks module (`hooks/index.ts`, `hooks/display.ts`, `hooks/autocompact.ts`), `bin/longhaul`, the three `skills/*/SKILL.md` and `longhaul.py` before you install it, and `plugins/longhaul-advisor/` before you add the Advisor's plugin. Where CodeGraph or Trail-Code is installed, Longhaul also runs their init in the git repositories you open, by default (`LONGHAUL_INDEX=off` turns it off), and Trail's init writes a SessionStart hook into the repository's `.claude/settings.json`, which, committed, runs for everyone who opens a clone (see [A code index, built for you](Code-Index)).
 
 **The plugin** installs with the two commands in [Quick start](https://github.com/Noah-OS/longhaul#quick-start), or runs without installing from a checkout with `claude --plugin-dir /path/to/longhaul`. In a session, `/plugin install` opens the plugin's details so you can review it and choose a scope; it does not install outright. The marketplace add needs `git` on your machine; it writes the marketplace to `extraKnownMarketplaces` in your `~/.claude/settings.json` and to Claude Code's own `~/.claude/plugins/` records, and installing records the plugin as enabled there too: Claude Code's own steps, not Longhaul's.
 
+**The Advisor's plugin.** The [Advisor experiment](Advisor-Experiment)'s skill and agent are a second plugin in the same marketplace, `longhaul-advisor`, which declares a dependency on `longhaul`; `/plugin install longhaul-advisor@longhaul` adds it. Leave it out unless you mean to run the experiment: Longhaul's always-on cost in a session's context is about 377 tokens without it, and `longhaul-advisor` adds about 291. The hooks that check a consultation are Longhaul's, and run whether it is installed or not.
+
 The plugin gives you:
 
-- `/longhaul:inspect`, `/longhaul:checkpoint`, `/longhaul:doctor`, and `/longhaul:advise` (the Advisor experiment's skill, off unless turned on);
+- `/longhaul:inspect`, `/longhaul:checkpoint` and `/longhaul:doctor` (the Advisor's `/longhaul-advisor:advise` comes with its own plugin, above);
 - the hooks ([Hooks](Hooks)) and the hooks module: the [Longhaul display](Usage-Report#the-longhaul-display) and [auto-compact](Checkpoints#auto-compact);
-- `bin/longhaul`, which the skills run by its full path. From inside a session it runs only `inspect`, `usage`, `status`, `doctor` (with nothing after it), `advisor status`, `checkpoint save` and `-h`, and refuses the rest.
+- `bin/longhaul`, which Longhaul's skills run by its full path (the Advisor plugin's runs it as a bare `longhaul advisor status`: `bin/` is on the Bash tool's PATH while Longhaul is enabled). From inside a session it runs only `inspect`, `usage`, `status`, `doctor` (with nothing after it), `advisor status`, `checkpoint save` and `-h`, and refuses the rest.
 
-A plugin cannot set the status line or put `longhaul` on your terminal's PATH, and its folder changes at every update, so the terminal command is a second install. Each release bumps the version in both `plugin.json` and `marketplace.json` (a test keeps them equal): users on a cached copy get an update only when the string changes.
+A plugin cannot set the status line or put `longhaul` on your terminal's PATH, and its folder changes at every update, so the terminal command and the status line are two more steps, one command each in a terminal. Each release bumps the version in both `plugin.json` and `marketplace.json` (a test keeps them equal): users on a cached copy get an update only when the string changes.
 
-**The terminal command**, for the status line, accounts, trials, Auto Model's settings and the advanced feature: `python3 longhaul.py setup`, run in a checkout you keep, links `~/.local/bin/longhaul` to that checkout, never to the plugin cache (it refuses to). With no second subscription on the list that is all it does. The status line is then yours to set, in your own `~/.claude/settings.json`, as [Quick start](https://github.com/Noah-OS/longhaul#quick-start) shows: your edit, not Longhaul's.
+**The terminal command**, for the status line, accounts, trials, Auto Model's settings and the advanced feature. `longhaul doctor` gives the line to type under *Terminal command* (`/longhaul:doctor` shows it in a chat), from the newest installed copy, such as:
+
+```
+python3 ~/.claude/plugins/cache/longhaul/longhaul/<version>/longhaul.py setup
+```
+
+Run from the installed plugin, setup writes `~/.local/bin/longhaul`, a 42-line Python launcher (its second line begins `# longhaul-launcher 1`) that runs the newest Longhaul Claude Code has installed, looked up at each run, so the command keeps working after every update. It finds that copy from the `installPath` of `longhaul@longhaul` in `plugins/installed_plugins.json`, in each Claude config folder Longhaul knows (`CLAUDE_CONFIG_DIR`, `~/.claude`, and each account's `config_dir` in `accounts.json`), absolute paths only, and runs its `longhaul.py` with `python3 -I` and your arguments. It reads only those files, writes nothing and installs nothing. With no installed copy it stops with one line:
+
+```text
+longhaul: no installed Longhaul was found. Reinstall the plugin: claude plugin install longhaul --marketplace Noah-OS/longhaul
+```
+
+Setup writes the launcher in place of an older one, a link into the plugin's cache or a link to a `longhaul.py` that is gone, and leaves any other file at that path alone. When `~/.local/bin` is not on PATH it says what to add to your shell's profile. With no second subscription on the list that is all it does.
+
+**From a checkout**, the developer's way: `python3 longhaul.py setup`, run in a git clone you keep, links `~/.local/bin/longhaul` to that checkout's `longhaul.py`, in place of the launcher. Setup from the installed plugin leaves such a link alone and says so; remove the link and run setup again to use the installed plugin instead.
+
+**The status line**, in a terminal, once the terminal command is there:
+
+```
+longhaul statusline install
+```
+
+It sets Claude Code's status line to `~/.local/bin/longhaul statusline` in the `settings.json` of the config folder it runs under (`~/.claude`, or `CLAUDE_CONFIG_DIR`; a linked file is changed at its target), and changes nothing else in the file. First it keeps a copy of the file beside it, `settings.json.before-longhaul-statusline-<stamp>`. A status line of your own is shown, and replaced only after a yes in a terminal; `--yes` replaces it without asking, and without a terminal nothing is replaced without `--yes`. Then it test-runs the command as Claude Code would, with a sample reading: if the run fails (a non-zero exit, nothing printed, or no line within 10 seconds), it puts the file back, removes the copy and says why. A file that is not a JSON object is left alone, and so is everything while `~/.local/bin/longhaul` is missing: it prints the setup line to run first.
+
+`longhaul statusline uninstall` undoes it, and only when the line is Longhaul's: the line in install's newest copy comes back (or none, when there was none), every other key stays as it is now, and the file as it was is kept as `settings.json.before-longhaul-uninstall-<stamp>`. Longhaul never runs either on its own, and neither runs from inside a session. A line you point at `longhaul statusline` by hand works the same.
 
 Python 3.10 or later. The tests are under [Development](https://github.com/Noah-OS/longhaul#development).
 
@@ -21,7 +47,7 @@ Python 3.10 or later. The tests are under [Development](https://github.com/Noah-
 `longhaul doctor` in a terminal, or `/longhaul:doctor` in any chat, prints a checklist of what is set up and what to do next. It only reads: it writes no file and changes nothing. Each line is marked ✔ (set up), ✘ (broken) or ⚠ (half set up, or not checked), with one next step for each line that is not ✔:
 
 - **Plugin**: installed in Claude Code, its version, and not turned off in your settings; a chat still running the copy an update replaced is told to reload.
-- **Terminal command**: `longhaul` on PATH and runnable, and its version against the plugin's. Accounts, switching, the status line, trials, Auto Model's settings and the VS Code panel all need it.
+- **Terminal command**: `longhaul` on PATH and runnable: the launcher and the version it runs, or a checkout's link and its version against the plugin's. The next step is the exact setup line to type. Accounts, switching, the status line, trials, Auto Model's settings and the VS Code panel all need it.
 - **Claude Code**: its version, and whether it is in the range Longhaul has checked.
 - **Updates**: whether a newer Longhaul is out, and whether Claude Code's auto-update is on for it.
 - **Status line**: whether it points at `longhaul statusline`.
@@ -33,10 +59,12 @@ Python 3.10 or later. The tests are under [Development](https://github.com/Noah-
 
 The last line counts the lines set up and names the first step, for example `8 of 10 set up. Next: ...`. The doctor reads other processes only for what a chat is, its folder and its `CLAUDE_CONFIG_DIR`, and names accounts, never their emails.
 
+After the checklist the doctor prints a `# Compact instructions` block to paste into your CLAUDE.md ([Checkpoints](Checkpoints#compact-instructions)). The paste is yours: Longhaul never writes CLAUDE.md.
+
 **The first chat after an install or an update** says how much is set up and points to the doctor, once per version, in the terminal and as a pop-up:
 
 ```text
-Longhaul 0.2.8 is on: 7 of 8 quick checks pass. Type /longhaul:doctor for the full list and what's left.
+Longhaul 0.2.9 is on: 7 of 8 quick checks pass. Type /longhaul:doctor for the full list and what's left.
 ```
 
 That count is of the quick checks alone: the ones that run no program, list no process and ask no network, so the hook stays fast. The doctor's own count has more lines.
@@ -58,6 +86,21 @@ then `/reload-plugins` in a running chat. A chat keeps the version it started wi
 - when a newer version is installed than the chat runs: type `/reload-plugins`. This line comes at a compaction, a `/clear` and a resume too, since a long chat updated under it never starts again. It is a local fact, said whatever the check's switch.
 
 **`longhaul update`** (or `longhaul update status`) shows the version this copy runs, the one Claude Code has installed, the latest release and when GitHub was asked, and whether Claude Code's own auto-update is on for Longhaul's marketplace. That auto-update is off by default for a marketplace like Longhaul's. `longhaul update on` turns it on, and `longhaul update off` turns it off: each asks first in a terminal (`--yes` changes it without asking), sets `autoUpdate` on Longhaul's entry in each account's `known_marketplaces.json`, and keeps a copy of the old file. `/plugin` > Marketplaces > Enable auto-update does the same. With it on, Claude Code updates Longhaul within about ten minutes of a session's first message and says "Plugin updated"; a chat already running loads it with `/reload-plugins`. `update` runs only in a terminal, never from inside a session.
+
+## Uninstall
+
+> [!NOTE]
+> TODO-I7: `longhaul uninstall [--dry-run] [--purge] [--yes]` is not on the release branch yet. This section gives the steps by hand until it is.
+
+Undo what Longhaul set up outside the plugin first, while the terminal command still runs, then remove the plugins:
+
+1. `longhaul statusline uninstall`, if you ran `statusline install`: the line you had before comes back. A status line left pointing at `~/.local/bin/longhaul statusline` stops working once the plugin goes, since the launcher finds no Longhaul to run.
+2. `longhaul vscode off`, if you pointed VS Code's panel at Longhaul.
+3. `longhaul update off`, if you turned Claude Code's auto-update on for Longhaul's marketplace.
+4. `claude plugin uninstall longhaul-advisor@longhaul`, if you added it, then `claude plugin uninstall longhaul@longhaul` (or `/plugin`, the Installed tab).
+5. `rm ~/.local/bin/longhaul`: the launcher, or the link to your checkout.
+
+**What stays**, until you remove it: `~/.longhaul`, Longhaul's records and its log; Claude Code's cached copy of the plugin, which Claude Code sweeps 14 days after an uninstall; the two lines in a repository's `.git/info/exclude` for a code map, and the map itself; and the SessionStart hook Trail's init wrote into a repository's `.claude/settings.json`. The marketplace entry stays too, until you remove the marketplace in `/plugin`.
 
 ## Supported platforms and versions
 

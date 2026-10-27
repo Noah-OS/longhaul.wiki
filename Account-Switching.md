@@ -55,6 +55,6 @@ The plugin writes none of this:
 
 - `~/.claude-<name>/`, one folder per account you add (mode 0700), holding that account's sign-in and its own `.claude.json`. Inside it, links to `~/.claude`'s `projects`, `sessions`, `file-history`, `history.jsonl`, `plans`, `plugins`, `skills`, `agents`, `commands`, `settings.json`, `keybindings.json`, `CLAUDE.md`, `ide` and `todos`, so that every account sees one history, memory and setup. Claude Code keys each account's Keychain entry to its folder.
 - The account's own `.claude.json`: at setup, some keys are copied once from `~/.claude.json` (MCP servers, project trust, onboarding done, install method, auto-update, theme; never the sign-in), and before each launch any MCP server `~/.claude.json` has and the account lacks is copied across.
-- `~/.local/bin/longhaul`, a link to the checkout's `longhaul.py`.
+- `~/.local/bin/longhaul`: the launcher `longhaul setup` writes from the installed plugin, or a link to your checkout's `longhaul.py` ([Installation](Installation#install)).
 - With `longhaul vscode`, after your yes: one line in VS Code's user `settings.json`, with a copy of the file as it was.
 - If Claude Code saves a linked file as a separate copy under an account, Longhaul puts the link back at the next launch and keeps the copy beside it. For `settings.json`, `keybindings.json` and `CLAUDE.md`, a copy newer than the shared file is your latest edit, made in a chat on that account, and becomes the shared one, with the older kept as `settings.json.before-<account>-<stamp>`. It says so each time.
