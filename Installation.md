@@ -36,7 +36,7 @@ The last line counts the lines set up and names the first step, for example `8 o
 **The first chat after an install or an update** says how much is set up and points to the doctor, once per version, in the terminal and as a pop-up:
 
 ```text
-Longhaul 0.2.7 is on: 7 of 8 quick checks pass. Type /longhaul:doctor for the full list and what's left.
+Longhaul 0.2.8 is on: 7 of 8 quick checks pass. Type /longhaul:doctor for the full list and what's left.
 ```
 
 That count is of the quick checks alone: the ones that run no program, list no process and ask no network, so the hook stays fast. The doctor's own count has more lines.

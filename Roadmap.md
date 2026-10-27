@@ -12,12 +12,12 @@ Where each part of the plan stands. Dates and version numbers are not promised.
 | Setup and updates | `longhaul doctor`, the first-chat line, the release notice, `longhaul update` | **Done** in 0.2.4 |
 | Accounts | Reserved folders, the wrong-account stop, `longhaul vscode`, one window per conversation | **Done** in 0.2.1 to 0.2.6 |
 | Advisor | A stronger model's review at four decision points | **Built** in 0.2.0, off; its benchmark waits |
-| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.2.7 released** |
+| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.2.8 released** |
 | Later | Splitting the code into a package; a full security audit | **Planned** |
 
 ## Releases
 
-**The latest is 0.2.7.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
+**The latest is 0.2.8.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
 
 | Version | What it holds |
 |---|---|
