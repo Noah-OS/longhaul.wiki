@@ -76,7 +76,7 @@ Every hook fails open but one: whatever goes wrong, the call runs. The one excep
 
 | Part | In Longhaul | State |
 |---|---|---|
-| Command line | `longhaul`: `inspect`, `usage`, `status`, `doctor`, `statusline`, `setup`, `add`, `remove`, `clear`, `models`, `trial`, `vscode`, `update`, `advisor`, `pipe` ([Commands](Commands)) | Ready |
+| Command line | `longhaul`: `inspect`, `usage`, `status`, `doctor`, `statusline`, `setup`, `add`, `remove`, `clear`, `models`, `trial`, `vscode`, `update`, `uninstall`, `advisor`, `pipe` ([Commands](Commands)) | Ready |
 | Core | `longhaul.py`: settings from `LONGHAUL_*` variables, records under `~/.longhaul` written whole and readable by you alone, one log | Ready |
 | Usage report | `inspect`, the status line and its ledger, `usage` ([Usage report](Usage-Report)) | In the plugin |
 | Display | The status entry and the pop-ups inside Claude Code, the VS Code panel included ([The Longhaul display](Usage-Report#the-longhaul-display)) | In the plugin |

@@ -89,18 +89,22 @@ then `/reload-plugins` in a running chat. A chat keeps the version it started wi
 
 ## Uninstall
 
-> [!NOTE]
-> TODO-I7: `longhaul uninstall [--dry-run] [--purge] [--yes]` is not on the release branch yet. This section gives the steps by hand until it is.
+Undo what Longhaul set up outside the plugin first, while the terminal command still runs:
 
-Undo what Longhaul set up outside the plugin first, while the terminal command still runs, then remove the plugins:
+```
+longhaul uninstall --dry-run
+```
 
-1. `longhaul statusline uninstall`, if you ran `statusline install`: the line you had before comes back. A status line left pointing at `~/.local/bin/longhaul statusline` stops working once the plugin goes, since the launcher finds no Longhaul to run.
-2. `longhaul vscode off`, if you pointed VS Code's panel at Longhaul.
-3. `longhaul update off`, if you turned Claude Code's auto-update on for Longhaul's marketplace.
-4. `claude plugin uninstall longhaul-advisor@longhaul`, if you added it, then `claude plugin uninstall longhaul@longhaul` (or `/plugin`, the Installed tab).
-5. `rm ~/.local/bin/longhaul`: the launcher, or the link to your checkout.
+lists what it would remove and removes nothing:
 
-**What stays**, until you remove it: `~/.longhaul`, Longhaul's records and its log; Claude Code's cached copy of the plugin, which Claude Code sweeps 14 days after an uninstall; the two lines in a repository's `.git/info/exclude` for a code map, and the map itself; and the SessionStart hook Trail's init wrote into a repository's `.claude/settings.json`. The marketplace entry stays too, until you remove the marketplace in `/plugin`.
+- `~/.local/bin/longhaul`, when it is Longhaul's launcher or a link to a `longhaul.py`;
+- Longhaul's status line in each Claude config folder's `settings.json`, with the line you had before put back from `statusline install`'s copy (or the key removed when you had none);
+- VS Code's wrapper line, only when it is Longhaul's;
+- Claude Code's auto-update for Longhaul's marketplace, turned off again.
+
+`longhaul uninstall` lists the same, asks, and then removes them (`--yes` skips the question; with no terminal and no `--yes` it stops). `~/.longhaul`, Longhaul's records and its log, stays unless you add `--purge`. Then remove the plugins: `claude plugin uninstall longhaul-advisor@longhaul`, if you added it, then `claude plugin uninstall longhaul@longhaul` and `claude plugin marketplace remove longhaul` (or `/plugin`).
+
+**What stays**, and `longhaul uninstall` says so: Claude Code's cached copy of the plugin, which Claude Code keeps for about 14 days; the code index's lines in each repository's `.git/info/exclude` (`.codegraph/`, `.trail/`), and the maps themselves; the hook Trail's init wrote into a repository's `.claude/settings.json`; your account folders and their sign-ins; and the `.before-longhaul-*` copies of the files Longhaul changed.
 
 ## Supported platforms and versions
 

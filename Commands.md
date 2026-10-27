@@ -8,6 +8,7 @@ Every command of the terminal command, `longhaul`; `longhaul -h` prints the full
 | `longhaul doctor` | What is set up and what to do next, one line each with ✔, ✘ or ⚠ and the next step; it only reads ([Check the setup](Installation#check-the-setup)) | Yes, and as `/longhaul:doctor` |
 | `longhaul statusline` | The status line command | Claude Code runs it |
 | `longhaul statusline install [--yes]`, `longhaul statusline uninstall` | Sets Claude Code's status line to `~/.local/bin/longhaul statusline` in `settings.json`, with a copy of the file kept and the line test-run, and asks before it replaces one of yours; or puts back the line before it ([Install](Installation#install)) | No |
+| `longhaul uninstall [--dry-run] [--purge] [--yes]` | Lists what Longhaul set up outside the plugin (the terminal command, its status lines, VS Code's wrapper line, auto-update) and, after a yes, removes it; `--dry-run` only lists, `--purge` also removes `~/.longhaul`; then says what stays ([Uninstall](Installation#uninstall)) | No |
 | `longhaul checkpoint save [ID] [--file PATH]` | Saves the model's state; `/longhaul:checkpoint` runs it | Yes |
 | `longhaul models [guide\|on\|off\|trial]` | Auto Model's mode; with nothing after it, the mode, the guide, the cap and the table ([Auto Model](Auto-Model)) | No |
 | `longhaul models cap MODEL\|off` | Keeps every subagent at or below MODEL where the guide is given, or no cap | No |
