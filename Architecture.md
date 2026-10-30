@@ -1,6 +1,6 @@
 ## How it fits together
 
-Fourteen hooks, one hooks module, three skills and `longhaul.py`, and a second plugin, `longhaul-advisor`, with the Advisor experiment's skill and agent. Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display and auto-compact) runs inside Claude Code and only reads; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
+Fourteen hooks, one hooks module, four skills and `longhaul.py`, and a second plugin, `longhaul-advisor`, with the Advisor experiment's skill and agent. Since 0.3.2 a Codex layer sits beside them in the same repository ([below](#in-codex)). Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display and auto-compact) runs inside Claude Code and only reads; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
 
 ```mermaid
 flowchart LR
@@ -78,20 +78,26 @@ flowchart LR
 
 Every hook fails open but one: whatever goes wrong, the call runs. The one exception is the Advisor's check of a consultation, which denies what it cannot check; and the advisor itself refuses any brief the check did not admit. The account check refuses a prompt only by its answer, never by an error. [What the hooks do](Hooks) has each hook's matcher, duty and switch.
 
+### In Codex
+
+Codex reads `.codex-plugin/plugin.json`, never Claude Code's manifest. It names `hooks/codex-hooks.json`, eight hooks on five of Codex's events, and `codex-skills/`, three skills: the checkpoint, inspect and doctor. Each hook runs `hooks/codex_hook.py` (the filter's, a few lines of its own that check the output's size first), which runs `longhaul.py` with `--agent codex` and always exits 0. `longhaul.py` turns Codex's hook input into the shape its handlers read, the session keyed `codex-<id>`, and cuts each answer to what Codex takes back for that event. So the guard, the reminders, the checkpoint, the filter and the compaction line are the same code on both, with their records in the same `~/.longhaul`. What Codex's model reads is its own: the size comes from the chat's rollout, the notes name `$longhaul:checkpoint` and `/compact`, and the user's lines are Codex warnings, since Codex runs no hooks module. `inspect --agent codex`, `usage` and the doctor read Codex's rollouts under `CODEX_HOME/sessions` and the few settings the doctor names in `config.toml` ([Codex](Codex)).
+
 ## The parts
 
 | Part | In Longhaul | State |
 |---|---|---|
-| Command line | `longhaul`: `inspect`, `usage`, `status`, `doctor`, `statusline`, `setup`, `add`, `remove`, `clear`, `models`, `trial`, `vscode`, `update`, `uninstall`, `advisor`, `pipe` ([Commands](Commands)) | Ready |
+| Command line | `longhaul`: `inspect`, `usage`, `status`, `doctor`, `statusline`, `setup`, `add`, `remove`, `switch`, `allow`, `clear`, `models`, `trial`, `vscode`, `update`, `uninstall`, `advisor`, `pipe` ([Commands](Commands)) | Ready |
+| Setup from a chat | `/longhaul:manage`, and the forms of the setup commands the plugin's `bin/longhaul` lets through, each run after your yes in the chat ([From a chat](Commands#from-a-chat)) | In the plugin |
 | Core | `longhaul.py`: settings from `LONGHAUL_*` variables, records under `~/.longhaul` written whole and readable by you alone, one log | Ready |
 | Usage report | `inspect`, the status line and its ledger, `usage` ([Usage report](Usage-Report)) | In the plugin |
 | Display | The status entry and the pop-ups inside Claude Code, the VS Code panel included ([The Longhaul display](Usage-Report#the-longhaul-display)) | In the plugin |
 | Context manager | The checkpoint skill and its `SessionStart` hook, the carry after `/clear`, the context reminder, auto-compact, the subagent reminder ([Checkpoints](Checkpoints)) | In the plugin, on |
 | Exploration | The guard: three rules, warn, block or off; each flag logged and shown; the search count and the code-index note; a subagent's long wait; the output filter ([Context guard](Context-Guard)) | On, advice only; the filter in shadow |
 | Subagent models | Auto Model: the guide, every pick logged, an optional cap ([Auto Model](Auto-Model)) | On, a guide |
-| Setup and updates | `longhaul doctor` and `/longhaul:doctor`, the first-chat line, the daily release check, `longhaul update` ([Installation](Installation#check-the-setup)) | In the plugin and the terminal command |
+| Setup and updates | `longhaul doctor` and `/longhaul:doctor`, the first-chat line, the daily release check, `longhaul update`, the hook budget ([Installation](Installation#check-the-setup), [Hooks](Hooks#the-hook-budget)) | In the plugin and the terminal command |
 | Trials | `longhaul trial`: checkpoint and models, on your own work ([Measurements](Measurements#trials-on-your-own-work)) | Built |
-| Accounts | Reserved folders and the wrong-account stop, `longhaul vscode` ([Account switching](Account-Switching)) | The stop in the plugin; the rest in the terminal command |
+| Accounts | Reserved folders and the wrong-account stop, `longhaul allow`, `longhaul switch`, `longhaul vscode` ([Account switching](Account-Switching)) | The stop in the plugin; the rest in the terminal command |
+| Codex | Its own manifest, hooks file and skills; `inspect --agent codex`, Codex's allowance in `usage`, the doctor's Codex line ([Codex](Codex)) | Built in 0.3.2; no accounts, Advisor or model lowering there |
 | Session supervisor | `longhaul` with no command, `longhaul pipe`, the VS Code wrapper ([Account switching](Account-Switching)) | Advanced, experimental, off |
 | Integrations | Below | On, off, or opt-in |
 
