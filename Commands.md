@@ -1,32 +1,70 @@
-Every command of the terminal command, `longhaul`; `longhaul -h` prints the full help. Inside a Claude Code session, the plugin's `bin/longhaul` runs only `inspect`, `usage`, `status`, `doctor` (with nothing after it), `advisor status`, `checkpoint save` and `-h`, and refuses the rest with a line that says to run it in a terminal.
+Every command of the terminal command, `longhaul`; `longhaul -h` prints the full help. Inside a chat, the plugin's `bin/longhaul` runs only the forms listed in [From a chat](#from-a-chat), and refuses the rest with a line that says to run it in a terminal. The last column says which.
 
-| Command | What it does | In a session |
+| Command | What it does | From a chat |
 |---|---|---|
-| `longhaul inspect [ID\|PATH] [--json]` | Where one conversation's usage went, the subagents by agent type and model included; `--json` gives one record per number, with its source | Yes, and as `/longhaul:inspect` |
-| `longhaul usage [--days N]` | Each account's allowance, and the work per task and account | Yes |
+| `longhaul inspect [ID\|PATH] [--json]` | Where one conversation's usage went, the subagents by agent type and model included, and each hook's times; `--json` gives one record per number, with its source | Yes, and as `/longhaul:inspect` |
+| `longhaul inspect --agent codex [ID\|PATH] [--json]` | The same for an OpenAI Codex chat, from its rollout under `CODEX_HOME/sessions` (default: the newest); a rollout's path is read as Codex's without `--agent` ([Codex](Codex#from-the-terminal)) | Yes, and as `$longhaul:inspect` in Codex |
+| `longhaul usage [--days N]` | Each account's allowance, Codex's after them, and the work per task and account | Yes |
 | `longhaul status` | The accounts, who each is signed in as, where each may be used, the accounts this folder may use, the recorded limits, the links, the Claude Code version check and the switching mode | Yes |
-| `longhaul doctor` | What is set up and what to do next, one line each with ✔, ✘ or ⚠ and the next step; it only reads ([Check the setup](Installation#check-the-setup)) | Yes, and as `/longhaul:doctor` |
+| `longhaul doctor` | What is set up and what to do next, one line each with ✔, ✘ or ⚠ and the next step, the hooks each event runs and Codex's line among them; it only reads ([Check the setup](Installation#check-the-setup)) | Yes, with nothing after it, and as `/longhaul:doctor` (`$longhaul:doctor` in Codex) |
 | `longhaul statusline` | The status line command | Claude Code runs it |
-| `longhaul statusline install [--yes]`, `longhaul statusline uninstall` | Sets Claude Code's status line to `~/.local/bin/longhaul statusline` in `settings.json`, with a copy of the file kept and the line test-run, and asks before it replaces one of yours; or puts back the line before it ([Install](Installation#install)) | No |
-| `longhaul uninstall [--dry-run] [--purge] [--yes]` | Lists what Longhaul set up outside the plugin (the terminal command, its status lines, VS Code's wrapper line, auto-update) and, after a yes, removes it; `--dry-run` only lists, `--purge` also removes `~/.longhaul`; then says what stays ([Uninstall](Installation#uninstall)) | No |
-| `longhaul checkpoint save [ID] [--file PATH]` | Saves the model's state; `/longhaul:checkpoint` runs it | Yes |
-| `longhaul models [guide\|on\|off\|trial]` | Auto Model's mode; with nothing after it, the mode, the guide, the cap and the table ([Auto Model](Auto-Model)) | No |
-| `longhaul models cap MODEL\|off` | Keeps every subagent at or below MODEL where the guide is given, or no cap | No |
-| `longhaul models TYPE MODEL` | One row of the table of agent type to model (`haiku`, `sonnet`, `opus`, `fable` or `keep`), for the `on` and `trial` modes | No |
+| `longhaul statusline install [--yes]`, `longhaul statusline uninstall` | Sets Claude Code's status line to `~/.local/bin/longhaul statusline` in `settings.json`, with a copy of the file kept and the line test-run, and asks before it replaces one of yours; or puts back the line before it ([Install](Installation#install)) | `install --yes` and `uninstall` |
+| `longhaul uninstall [--dry-run] [--purge] [--yes]` | Lists what Longhaul set up outside the plugin (the terminal command, its status lines, VS Code's wrapper line, auto-update) and, after a yes, removes it; `--dry-run` only lists, `--purge` also removes `~/.longhaul`; then says what stays ([Uninstall](Installation#uninstall)) | `--dry-run` or `--yes`, each with or without `--purge` |
+| `longhaul checkpoint save [ID] [--file PATH] [--agent codex]` | Saves the model's state; `/longhaul:checkpoint` runs it, and in Codex `$longhaul:checkpoint` runs it with `--agent codex` | Yes |
+| `longhaul models [guide\|on\|off\|trial]` | Auto Model's mode; with nothing after it, the mode, the guide, the cap and the table ([Auto Model](Auto-Model)) | Yes |
+| `longhaul models cap MODEL\|off` | Keeps every subagent at or below MODEL where the guide is given, or no cap | Yes |
+| `longhaul models TYPE MODEL` | One row of the table of agent type to model (`haiku`, `sonnet`, `opus`, `fable` or `keep`), for the `on` and `trial` modes | Yes |
 | `longhaul trial start [--days N] [--kind checkpoint\|models]` | Starts a trial on your own work, 14 days unless set ([Trials](Measurements#trials-on-your-own-work)) | No |
 | `longhaul trial status`, `report [--json]`, `rate [CHAIN N]`, `stop` | Whether one is on and its sessions per half; each half's numbers and the rule's verdict; the finished chains to rate blind, or one rating from 1 to 5; an early end, its record kept | No |
-| `longhaul update [status\|on\|off] [--yes]` | The running, installed and latest versions; turns Claude Code's auto-update for Longhaul on or off, after a yes ([Updates](Installation#updates)) | No |
+| `longhaul update [status\|on\|off] [--yes]` | The running, installed and latest versions; turns Claude Code's auto-update for Longhaul on or off, after a yes ([Updates](Installation#updates)) | `update`, `update status`, and `on` or `off` with `--yes` |
 | `longhaul advisor status` | Whether the Advisor experiment is on, and why not | Yes |
 | `longhaul advisor record-probe EVIDENCE` | Records a capability probe that passed; turns nothing on | No |
 | `longhaul advisor enable`, `longhaul advisor disable` | Writes, or removes, the key the Advisor's gate needs, for the probe record's version | No; `enable` only from a terminal of your own |
-| `longhaul setup [NAME]` | From the installed plugin, writes `~/.local/bin/longhaul`, a launcher that runs the newest installed Longhaul; from a checkout, links it to the checkout ([Install](Installation#install)). Then signs in any account that is not signed in as its email | No |
+| `longhaul setup [NAME] [--relogin]` | From the installed plugin, writes `~/.local/bin/longhaul`, a launcher that runs the newest installed Longhaul; from a checkout, links it to the checkout ([Install](Installation#install)). Then signs in any account that is not signed in as its email, or only NAME; `--relogin` signs it in again even when it is signed in | `setup NAME` and `setup NAME --relogin` |
 | `longhaul add` | A new account, guided: it asks for each part and explains it, then signs it in; offers the switching question and VS Code's panel | No; in a terminal |
-| `longhaul add NAME EMAIL [--dir PATH] [--repo PATH]...` | The same in one line: its own folder and one browser sign-in; with `--repo`, used only in those repositories, which are then reserved for it | No |
-| `longhaul remove NAME` | Takes an account off the list; its folder and sign-in are kept | No |
-| `longhaul vscode [on\|off]` | Points VS Code's Claude panel at Longhaul's accounts, or back to its own sign-in; edits VS Code's settings after a yes, a copy kept | No |
-| `longhaul clear` | Forgets the recorded limits | No |
+| `longhaul add NAME EMAIL [--dir PATH] [--repo PATH]...` | The same in one line: its own folder and one browser sign-in; with `--repo`, used only in those repositories, which are then reserved for it | Yes |
+| `longhaul remove NAME` | Takes an account off the list; its folder and sign-in are kept | Yes |
+| `longhaul switch [ask\|auto\|never]` | With nothing after it, the switching mode in force and where it comes from (`LONGHAUL_SWITCH`, else `~/.longhaul/config.json`, else `ask`); with a mode, saves it in `config.json` for the terminal and the VS Code panel. `--switch` and `LONGHAUL_SWITCH` still win over it ([Account switching](Account-Switching)) | Yes |
+| `longhaul allow ID [--account NAME]` | Lets one chat's prompts through for 30 days on its account (or NAME), in the folder it last ran in, where other accounts keep it and the account check refused them. ID is the chat's id or its first 8 characters or more, as the refusal names it ([A chat on the wrong account](Account-Switching#a-chat-on-the-wrong-account)) | Yes, from another chat: the refused chat cannot ask its own Claude |
+| `longhaul vscode [on\|off] [--yes]` | Points VS Code's Claude panel at Longhaul's accounts, or back to its own sign-in; edits VS Code's settings, a copy kept. `on` asks first in a terminal, and replaces a program of your own in the setting only after a yes; `--yes` changes it without asking, and without a terminal it changes nothing without `--yes` | `vscode on --yes` and `vscode off` |
+| `longhaul clear` | Forgets the recorded limits | Yes, with nothing after it |
 | `longhaul`, `longhaul -c`, `longhaul -r [ID]` | Runs `claude` with Remote Control on and watches it: a new conversation, the latest one, or one by id ([Account switching](Account-Switching)) | No |
 | `--account NAME`, `--switch ask\|auto\|never`, `--name NAME`, `--no-rc`, `--first FILE`, `-- ARGS` | The supervisor's options; anything after `--` goes to `claude` on every launch | No |
 | `longhaul pipe [--name L] [--account A] [--swap] [--switch MODE] -- ARGS` | Another program drives `claude` over stream-json, on the same accounts | No |
 | `longhaul guard`, `longhaul checkpoint`, `longhaul reminder`, `longhaul account-check`, `longhaul advisor-hook`, `longhaul advisor-result`, `longhaul advisor-note`, `longhaul stop-failure`, `longhaul quota-note`, `longhaul session-end`, `longhaul precompact`, `longhaul filter` | The plugin's hooks ([Hooks](Hooks)) | Claude Code runs them |
+| `longhaul guard`, `checkpoint`, `reminder`, `precompact`, `filter` and `models-hook`, each with `--agent codex` | The plugin's hooks in Codex, through `hooks/codex_hook.py`; `models-hook` is Auto Model's log on `spawn_agent` ([Hooks in Codex](Hooks#hooks-in-codex)) | Codex runs them |
 | `longhaul autocompact-note SID TOKENS`, `longhaul autocompact-note --before SID` | Logs a compaction auto-compact made and keeps its time; with `--before`, marks the chat just before auto-compact's `/compact`, so the PreCompact line says `by=longhaul` | The hooks module runs it |
+
+## From a chat
+
+Inside a chat, Claude runs Longhaul through the plugin's `bin/longhaul`. It runs these forms and no other:
+
+| Form | Note |
+|---|---|
+| `inspect`, `usage`, `status`, `allow`, `models`, `-h` | with whatever the command takes |
+| `doctor` | with nothing after it |
+| `advisor status` | the Advisor's gate, read only |
+| `checkpoint save` | the checkpoint skill's save |
+| `add NAME EMAIL [--dir DIR] [--repo PATH]...` | the sign-in opens in your browser |
+| `setup NAME`, `setup NAME --relogin` | one account, by its name |
+| `remove NAME` | |
+| `switch`, `switch ask\|auto\|never` | |
+| `vscode on --yes`, `vscode off` | |
+| `statusline install --yes`, `statusline uninstall [--yes]` | |
+| `update`, `update status`, `update on --yes`, `update off --yes` | |
+| `clear` | with nothing after it |
+| `uninstall --dry-run [--purge]`, `uninstall --yes [--purge]` | |
+
+**`/longhaul:manage`** is the skill for the ones that change something. Ask in your own words, for example "add my work account" or "set switching to ask". Claude shows the exact command and says what it changes, and runs it only after your yes in the chat: one yes, one command. Claude Code's own permission prompt is not enough, since the VS Code panel can run in a mode that approves Bash by itself. Where a command asks in a terminal, its `--yes` stands for your yes in the chat. Before `uninstall --yes --purge` it says first that this deletes `~/.longhaul`. No password, code or token passes through the chat: `add` and `setup` open the browser sign-in, as from a terminal.
+
+**What stays in a terminal.** The refusal says which forms run from a chat, and to ask you to run the rest in a terminal:
+
+- the guided forms that wait for typed answers: a bare `add`, and a bare `setup`, which signs in every account at once;
+- the forms that ask first in a terminal, without their `--yes`: a bare `vscode` or `vscode on`, `statusline install`, `update on` and `update off`, and a bare `uninstall`;
+- the status line itself (a bare `statusline`), which Claude Code runs;
+- starting a chat: `longhaul`, `-c`, `-r`, and `pipe` and `wrap`, which start a Claude of their own; in VS Code the panel already runs the chat on the right account;
+- the trials (`trial ...`): a chat must not know or set its own arm;
+- `advisor record-probe`, `enable` and `disable`, which set the Advisor's gate;
+- the hooks, which Claude Code and Codex run themselves.
+
+In Codex the skills run the same `bin/longhaul`, so the same forms hold there.
