@@ -57,3 +57,14 @@ While a models trial is on, the guide and the cap go to its routed half alone, i
 ## Measured by a models trial
 
 `longhaul trial start --kind models` splits your conversations at random into two halves for two weeks: "routed" gets the guide and the cap (and, in `trial` mode, the table), "usual" gets neither. Both keep the context reminder. Long chats begun before the start count from the start on. `longhaul trial report` gives, per half, the cost and the subagent requests by model, and a redo count: the same agent type started again within 10 minutes of a run that ended in an error or with no final answer, a sign that a smaller model was not enough. The rule for "saving shown" is the one on [Trials](Measurements#trials-on-your-own-work). No result is in yet.
+
+## In Codex
+
+Since 0.3.2 Auto Model logs Codex's sub-agents, and changes nothing ([Codex](Codex)). Before each `spawn_agent` call, a hook of its own, `longhaul models-hook`, writes one line: the agent type (Codex's `default` when none is named), the model the call names, or the spawner's when it names none, the reasoning effort, and whether the call forks the chat. A sub-agent's own spawn is marked `(a sub-agent)`. Names only, never the message or the task's name.
+
+```text
+models: reviewer picked <model> (its call) in codex-1a2b3c4d, effort high
+models: default on <model> (inherited) in codex-1a2b3c4d, effort inherited, fork
+```
+
+Codex gets no guide at its starts, and no cap or table lowers a call: those name Claude's models, and a model ladder for Codex is not chosen yet ([Roadmap](Roadmap)). `longhaul models off` stops the log.

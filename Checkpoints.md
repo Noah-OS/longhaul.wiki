@@ -74,7 +74,7 @@ It works through Claude Code's plugin modules (`hooks/autocompact.ts`), which re
 compaction: <session> trigger=auto by=claude-code checkpoint_age=5400
 ```
 
-`trigger` is `auto`, `manual` or `other`; `by` is `longhaul` when auto-compact asked for it, else `claude-code`; `checkpoint_age` is how old this chat's checkpoint is, in seconds, `none` when it has none, or `unusable` for one that would not be put back. So the log shows when Claude Code compacted on its own with no fresh checkpoint saved first. The hook never blocks a compaction and never reads its instructions ([Hooks](Hooks)).
+`trigger` is `auto`, `manual` or `other`; `by` is `longhaul` when auto-compact asked for it, else `claude-code`, and in a Codex chat `codex`; `checkpoint_age` is how old this chat's checkpoint is, in seconds, `none` when it has none, or `unusable` for one that would not be put back. So the log shows when Claude Code compacted on its own with no fresh checkpoint saved first. The hook never blocks a compaction and never reads its instructions ([Hooks](Hooks)).
 
 ### Compact instructions
 
@@ -123,3 +123,14 @@ The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and 
 The save refuses a field over its cap (1,000 characters per text, 20 entries per list, 16,000 bytes in all) or anything shaped like a credential, and names the field.
 
 **The schema's version.** A checkpoint that uses any of the four lists added in 0.3.0 (`owner_said`, `facts`, `tried_failed`, `working_set`) is saved as `schema_version` 2; one with only the first eight keys is saved as `schema_version` 1, as before. A Longhaul before 0.3.0, such as another account's older copy, does not put a version 2 checkpoint back, and logs why. Up to 0.2.9 the cap was 8,000 bytes. Only the main conversation saves one; a subagent reports its state to its caller instead. The skill has the model write the state with the Write tool to a file under `~/.longhaul/checkpoints/`, which the skill may do without a permission prompt, and the save removes that file once it has read it. In a print-mode run (`claude -p`) the Write tool is denied, so no checkpoint is saved there.
+
+## In Codex
+
+Since 0.3.2 the checkpoint, the context reminder and the subagent reminder run in OpenAI's Codex too ([Codex](Codex)). What differs:
+
+- **The skill is `$longhaul:checkpoint`.** It saves the same twelve keys, with the same caps, through `longhaul checkpoint save --agent codex`, the JSON on stdin. The chat's id comes from `CODEX_THREAD_ID`, and the checkpoint is kept as `checkpoints/codex-<id>.json`, so it is never a Claude Code session's.
+- **It comes back** after a compaction, a resume or a clear, up to about 9,000 characters, with its age and the files changed since; the hook's `additionalContextLimit` is 4,000 tokens. After a clear the carry takes only a Codex chat's checkpoint, and a Claude Code session's only a Claude Code one's: in one folder they are two pieces of work. An old one is said to you with `$longhaul:checkpoint` as the way to save a fresh one.
+- **The save asks once** where Codex's sandbox lets the model write only in the project, since it writes `~/.longhaul`. The doctor gives the `writable_roots` line that lets it through ([The doctor's Codex line](Codex#the-doctors-codex-line)).
+- **The reminder** reads the context from the chat's rollout and says `$longhaul:checkpoint, then /compact`. It reaches the model on your prompts and before its shell commands, and its count starts again at each compaction. A sub-agent is told at 150,000 tokens, at its next shell command.
+- **No auto-compact.** Longhaul starts no compaction in Codex. Codex compacts by itself at 90% of the model's window (about 245k tokens on today's 272k-token models), or at `model_auto_compact_token_limit` when that is lower, so with the default threshold the reminder comes first. Each compaction is one log line with `by=codex`.
+- **No compact instructions.** Codex's `compact_prompt` replaces its whole summary prompt rather than adding to it, so the doctor offers no block to paste there.
