@@ -3,10 +3,11 @@
 - **Inside a session:** `/longhaul:inspect` shows the report for this conversation. `/longhaul:inspect <id>` shows another one.
 - **In a terminal:** `longhaul inspect [ID|PATH] [--json]`. Give a conversation's id, a short id that only one conversation starts with, or the path of its transcript; with nothing, it reads the latest conversation the status line recorded (without the status line, give the id). `--json` prints one record per number, with its metric, value, unit, source and confidence, so runs can be compared.
 - **The status line:** `longhaul statusline`, which `longhaul statusline install` sets in Claude Code's `settings.json` (see [Install](Installation)), shows the account and how much of its 5-hour and 7-day allowance is used, with the reset times. It also records each reading's context size, cache figures and API-price cost in a ledger that `inspect` reads.
-- **The ledger:** `longhaul usage [--days N]` shows it per session and per account, each session named by its `--name` label, or by its project folder and short id, with each account's latest allowance reading first.
+- **The ledger:** `longhaul usage [--days N]` shows it per session and per account, each session named by its `--name` label, or by its project folder and short id, with each account's latest allowance reading first. Since 0.3.2 Codex's allowance comes after the accounts, read live from its newest chats ([Codex](Codex#from-the-terminal)).
+- **In a Codex chat:** `$longhaul:inspect`, or `longhaul inspect --agent codex [ID|PATH]` in a terminal ([below](#a-codex-chats-report)).
 - **Inside Claude Code, the VS Code panel included:** the [Longhaul display](#the-longhaul-display) shows the account, its allowance and the context size, and a pop-up for each thing Longhaul does.
 
-The report is read from the conversation's transcript, its subagents' transcripts, the ledger, the guard's record, the output filter's log, the Advisor experiment's trace, and the memory and instruction files on disk. It holds: requests, main conversation and subagents, per model; tokens by kind, input, cache write, cache read and output, the API's own counts, in all and by model; the subagents by agent type and model, with their runs, requests, cache reads and API-price equivalent at Longhaul's price table, so you can see what ran where; the context's first, peak and last size, and every compaction; where the context cost more than its size ([below](#where-the-context-cost-more-than-its-size)); the cache hit ratio from the status line; the five largest tool outputs; calls and output characters per tool; the searches: how many and what share of calls, the longest run of them, the results over 5,000 characters, and whether a CodeGraph or Trail map was seen or called; files read again, and searches repeated, with no edit or compaction in between; what the guard warned about or blocked, and the subagent calls it advised on a long wait; how many subagents were told to finish and report back, and at what size (see [Long subagent runs](Checkpoints#long-subagent-runs)); the output filter's replay and log; the Advisor's consultations, when there were any; tool and API errors. Numbers, model names, tool names and file paths only, never message text or tool output. Each heading names where its numbers came from and how sure they are: measured, counted, inferred, estimated, or replayed.
+The report is read from the conversation's transcript, its subagents' transcripts, the ledger, the guard's record, the output filter's log, the Advisor experiment's trace, and the memory and instruction files on disk. It holds: requests, main conversation and subagents, per model; tokens by kind, input, cache write, cache read and output, the API's own counts, in all and by model; the subagents by agent type and model, with their runs, requests, cache reads and API-price equivalent at Longhaul's price table, so you can see what ran where; the context's first, peak and last size, and every compaction; where the context cost more than its size ([below](#where-the-context-cost-more-than-its-size)); the cache hit ratio from the status line; the five largest tool outputs; calls and output characters per tool; the searches: how many and what share of calls, the longest run of them, the results over 5,000 characters, and whether a CodeGraph or Trail map was seen or called; files read again, and searches repeated, with no edit or compaction in between; what the guard warned about or blocked, and the subagent calls it advised on a long wait; how many subagents were told to finish and report back, and at what size (see [Long subagent runs](Checkpoints#long-subagent-runs)); the output filter's replay and log; each hook's times, since 0.3.2 ([below](#hook-times)); the Advisor's consultations, when there were any; tool and API errors. Numbers, model names, tool names and file paths only, never message text or tool output. Each heading names where its numbers came from and how sure they are: measured, counted, inferred, estimated, or replayed.
 
 An excerpt of a real report, from the session that rewrote the README, early on (some lines left out, paths shortened). The guard's line is the old README, read whole:
 
@@ -35,6 +36,8 @@ And the status line, as `longhaul statusline` prints it for a sample reading (th
 main · 5h 42% (resets 15:43) · week 17% (resets Tue 04:50)
 ```
 
+A time today shows the hour, one within six days its weekday too, and one further away its date, such as `24 Nov 06:29`. Before 0.3.2 such a time showed a weekday that could be any week's. A time that cannot be shown is `?`.
+
 ### Where the context cost more than its size
 
 A context's size is not its cost: the prompt cache makes a token read again cheap and a token written again dear. Since 0.3.0 the report has these sections. The two output-filter sections appear only when there is something to show; the others say `none`:
@@ -49,6 +52,29 @@ A context's size is not its cost: the prompt cache makes a token read again chea
 | Memory and instructions | The MEMORY.md and CLAUDE.md files Claude Code loads at a session's start, their size as they are on disk now, and the paths they name that are gone. Counted. |
 | Output filter | This chat's Bash output replayed through the [output filter](Context-Guard#the-output-filter)'s two levels as they stand now: what `lossless` and `on` would cut, and, for `on`, after how many of the outputs it cut Claude's next three calls used a word only the cut lines held. Replayed, at no cost, whatever `LONGHAUL_FILTERS` is. |
 | Output filter log | What the filter's hook did, or in shadow would have done, by mode: the outputs, the characters cut, the outputs read back, the outputs left whole because the store was full, and the hook's own time. Counted. |
+
+### Hook times
+
+Since 0.3.2 the report has a Hook times section ([The hook budget](Hooks#the-hook-budget)): every hook's runs in this chat and its subagents, by event and by where the hook is configured now (your settings, the project's, a plugin by its name, Longhaul's own by its tag such as `longhaul guard`, or `not configured now` for a run no hook here matches). Each row gives the runs, the median and the longest time, and the runs that timed out or were cancelled. One of Longhaul's own whose median is over 100 ms, once three runs are timed, is marked. The times are what Claude Code recorded: a hook's run when it printed something or was stopped, and each Stop hook's. Measured. With no run timed there is no section.
+
+### A Codex chat's report
+
+`longhaul inspect --agent codex [ID|PATH] [--json]` reads a Codex chat's rollout, under `CODEX_HOME/sessions`, and its sub-agents' rollouts (the ones that name it as their parent). Give the chat's id, the start of one, or the rollout's path; with nothing, the newest. `$longhaul:inspect` runs it in Codex for the chat it is typed in. Its first line names the chat, Codex's version, where it was started (`cli`, `vscode`, `exec`) and how many sub-agent rollouts it read. Each heading names its source and how sure it is, as for Claude Code, and `--json` gives one record per number:
+
+| Section | What it shows |
+|---|---|
+| Requests | One per model response, main chat and sub-agents, by model; the turns; the items Codex finished. Counted. |
+| Tokens, and Tokens by model | Codex's own counts per response: new input (input less what was read from the cache), cache read, cache write, output, and the reasoning inside the output; main, sub-agents and total, then by model. Measured. |
+| Context, main chat | The first, peak and last size, of the model's window, and each compaction's size before and after. Measured. |
+| Largest tool outputs, and Tool calls | The five largest outputs, and the calls and output characters per tool. Counted; tokens estimated as characters / 4. |
+| Search and reads | The searches, reads and file listings in shell commands, from Codex's own parse of each command. Reads inside a code cell are not recorded in the rollout, and the report says so. Counted. |
+| Read again | Files read again with no edit or compaction in between. Inferred; files changed through the shell are not seen. |
+| Allowance | The last rate-limits reading: each window's use and reset, the plan, and a limit reached. Measured. |
+| Guard | What Longhaul's [guard](Context-Guard#in-codex) warned about or blocked in this chat: a file read again unchanged, a `cat` or `nl` of a big file, each with its bytes. With no record, why: the hook was off, or saw no read by `cat`, `nl`, `head`, `tail` or `sed`. Counted. |
+| Output filter log | What the [filter](Context-Guard#the-output-filter), in shadow, would have cut: the outputs, and the characters `lossless` and `on` would cut; the hook's own time. Shown when it logged something. Counted. |
+| Failures | Tool errors, record types not known here, and lines that could not be read. Counted. |
+
+Numbers, model names, tool names and file paths only: never a message, the reasoning, a command (only its program), a tool's output or a compaction's summary. A rollout Codex compressed, a week after it was written, is read on Python 3.14 and later, and counted elsewhere ([Codex](Codex#what-it-reads-of-codex-and-writes)).
 
 ## The Longhaul display
 
