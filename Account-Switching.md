@@ -5,11 +5,11 @@
 
 If you have more than one Claude subscription, `longhaul`, the terminal command, not the plugin, runs `claude` in your terminal with Remote Control on and watches it. At a usage limit it closes Claude, and then:
 
-- `--switch ask`, the default: it asks in that terminal whether to move the conversation to the other account. On `y` it reopens the conversation there with a "carry on" message; on `n`, Enter, or no answer by the reset, it waits for the reset and carries on where it was. Since 0.3.2 it never moves a chat early, before the limit: to ask, it would have to close Claude first, and a chat followed from a phone would be gone while it waited. In the VS Code panel, `ask` keeps the chat where it is (below).
-- `--switch auto`: it moves without asking, and early when an account is nearly full and Claude is idle.
-- `--switch never`: it always waits for the reset.
+- `--switch ask`, the default: it asks in that terminal whether to move the conversation to the other account. On `y` it reopens the conversation there with a "carry on" message; on `n`, Enter, or no answer by the reset, it waits for the reset and carries on where it was. Since 0.3.2 it never moves a chat early, before the limit: to ask, it would have to close Claude first, and a chat followed from a phone would be gone while it waited. Since 0.3.3, when every account allowed here is at its limit and another one resets before this one, it asks once instead: "Every account is at its limit. Pro resets first, at 14:00. Carry on there then?" On `y` it waits for that account and reopens the conversation there with a carry-on message; on `n`, Enter, no answer by that reset, or with no terminal, it waits for this account, as before. Nothing is asked when this account resets first, or when the other is signed in as someone else. In the VS Code panel, `ask` asks in Longhaul's pane, `/accounts` ([below](#at-a-limit-in-the-vs-code-panel)).
+- `--switch auto`: it moves without asking, and early when an account is nearly full and Claude is idle. With every account at its limit it waits for the first one to reset and carries on there.
+- `--switch never`: it always waits for this account's reset, and carries on there.
 
-`LONGHAUL_SWITCH` sets the mode without the flag, and the answer the guided `longhaul add` saves in `~/.longhaul/config.json` sets it for the terminal and the panel both. Since 0.3.2 `longhaul switch` shows the mode in force and where it comes from, and `longhaul switch ask`, `auto` or `never` saves one there, the file's other keys kept; the flag, then `LONGHAUL_SWITCH` (and, for the panel, `"switch"` in `~/.longhaul/vscode.json`) override that answer. Where no one can be asked, ask acts as never: `longhaul pipe` (another program driving `claude` over stream-json) moves a session only when the driver passes `--swap` and the mode is `auto` (`--switch auto` before `--`, or `LONGHAUL_SWITCH=auto`); the VS Code panel, through the `longhaul-vscode` process wrapper, moves a chat only when the mode is `auto` and the wrapper stays in the chat: `switch_mid_session` true in `vscode.json`, or, when that file does not say, the saved answer `auto`. Nothing moves without an explicit auto.
+`LONGHAUL_SWITCH` sets the mode without the flag, and the answer the guided `longhaul add` saves in `~/.longhaul/config.json` sets it for the terminal and the panel both. Since 0.3.2 `longhaul switch` shows the mode in force and where it comes from, and `longhaul switch ask`, `auto` or `never` saves one there, the file's other keys kept; the flag, then `LONGHAUL_SWITCH` (and, for the panel, `"switch"` in `~/.longhaul/vscode.json`) override that answer. Where no one can be asked, ask acts as never: `longhaul pipe` (another program driving `claude` over stream-json) moves a session only when the driver passes `--swap` and the mode is `auto` (`--switch auto` before `--`, or `LONGHAUL_SWITCH=auto`). The VS Code panel, through the `longhaul-vscode` process wrapper, acts at a limit only in a chat the wrapper stays in: `switch_mid_session` true in `vscode.json`, or, when that file does not say, the saved answer `auto`. There, since 0.3.3, `ask` asks in a pane and moves only on your answer, `auto` moves without asking, and `never` carries on at this account's reset ([At a limit in the VS Code panel](#at-a-limit-in-the-vs-code-panel)). Nothing moves without an explicit auto or your answer.
 
 **Each account is its own claude.ai sign-in.** A chat that moves to another account takes that account's connectors and artifacts, not the first one's: a connector may ask you to sign in again, and an artifact the first account owns may be read-only from the second.
 
@@ -19,7 +19,33 @@ A conversation resumed by id (`longhaul -r ID`, a resumed `longhaul pipe` sessio
 
 Each account needs its own folder with its own sign-in. **`longhaul add`, with nothing after it, in a terminal,** asks for each part and explains it: the name, the email, where its sign-in lives (a new folder is offered when the default exists already), and the folders it may be used in. It then shows a summary to confirm, opens the browser sign-in, and asks whether to add another. With two accounts or more it asks once whether to switch accounts by itself at a usage limit, and keeps the answer (`longhaul switch` changes it later). Last, it offers to set up VS Code's Claude panel (below). Ctrl-C stops it, and nothing unconfirmed is written.
 
-The one-line form is unchanged: `longhaul add NAME EMAIL` makes the folder (`~/.claude-<name>`, lower-cased: `~/.claude-pro` for `Pro`), signs it in once in the browser, and accepts only that email for it from then on. `longhaul setup [NAME]` signs in again any account that is not signed in as its email, and links `~/.local/bin/longhaul` so that `longhaul` works from any folder; `longhaul setup NAME --relogin` signs one in again even when it is. From a chat, `/longhaul:manage` runs `add NAME EMAIL`, `setup NAME`, `remove NAME`, `switch` and `vscode on --yes` after your yes in the chat; the guided `add` stays in a terminal ([From a chat](Commands#from-a-chat)). `longhaul status` shows the accounts, who each is signed in as, where each may be used ("only in ..." or "anywhere"), the accounts the current folder may use (or that none may), the recorded limits, the links, the Claude Code version check and the switching mode in force. `longhaul doctor` checks the same, and names the chats running now on the wrong account or outside Longhaul, with the fix for each ([Check the setup](Installation#check-the-setup)). Then `longhaul` for a new conversation, `longhaul -c` to continue the latest, `longhaul -r [ID]` to resume one, `longhaul --account Pro` to start on an account; anything after `--` goes to `claude` on every launch. `longhaul -h` lists the rest.
+The one-line form is unchanged: `longhaul add NAME EMAIL` makes the folder (`~/.claude-<name>`, lower-cased: `~/.claude-pro` for `Pro`), signs it in once in the browser, and accepts only that email for it from then on. `longhaul setup [NAME]` signs in again any account that is not signed in as its email, and links `~/.local/bin/longhaul` so that `longhaul` works from any folder; `longhaul setup NAME --relogin` signs one in again even when it is. From a chat, `/accounts` does the same with buttons ([below](#the-accounts-screen-accounts)), and `/longhaul:manage` runs `add NAME EMAIL`, `setup NAME`, `remove NAME`, `switch` and `vscode on --yes` after your yes in the chat; the guided `add` stays in a terminal ([From a chat](Commands#from-a-chat)). `longhaul status` shows the accounts, who each is signed in as, where each may be used ("only in ..." or "anywhere"), the accounts the current folder may use (or that none may), the recorded limits, the links, the Claude Code version check and the switching mode in force. `longhaul doctor` checks the same, and names the chats running now on the wrong account or outside Longhaul, with the fix for each ([Check the setup](Installation#check-the-setup)). Then `longhaul` for a new conversation, `longhaul -c` to continue the latest, `longhaul -r [ID]` to resume one, `longhaul --account Pro` to start on an account; anything after `--` goes to `claude` on every launch. `longhaul -h` lists the rest.
+
+### The accounts screen, `/accounts`
+
+Since 0.3.3, `/accounts` in a chat, in the terminal or in the VS Code panel, opens Longhaul's pane, as `/mcp` opens its list of servers. Roughly:
+
+```text
+Longhaul accounts
+
+› work   max · signed in · week 41%   (this chat · only in ~/work)
+  Pro    pro · at its limit until Fri 02:00
+  + Add account
+  Settings (switching: ask · VS Code panel: on)
+
+Here, in ~/work/client: work may be used.
+↑ ↓ to move · Enter to open · Esc to close
+```
+
+Each account's line gives its plan, its sign-in ("signed in", "NOT signed in", "signed in as someone else", "sign-in failed" or "could not check"), its limit or its week's use, and where it may be used. Enter opens a line's page:
+
+- **An account's page:** its plan and sign-in, its 5-hour and week use with their resets, its limit, a failed sign-in, where it may be used, its email, masked (`y•••@example.com`), and its folder. **Sign in again** runs `longhaul setup NAME --relogin`; it is **Sign in** (`setup NAME`) for an account that is not signed in or is signed in as someone else, and `setup NAME --relogin` again after a failed sign-in. **Remove** asks first ("Remove work from Longhaul's list? Its folder and sign-in stay.") and runs `remove NAME`.
+- **+ Add account:** the name, the email and, if you want, the folders it may be used in ("only in", split by commas, each starting with `/` or `~/`), checked in the pane before it runs `add NAME EMAIL --repo PATH...`.
+- **Settings:** switching at a limit, `ask`, `auto` or `never` (`switch MODE`, saved as `longhaul switch` saves it); the VS Code panel on Longhaul's accounts, **Turn on** or **Turn off** (`vscode on --yes`, `vscode off`; then reload VS Code); and **Forget recorded limits** (`clear`).
+
+The pane reads `longhaul status --json` when it opens and after each action, and runs `longhaul.py` itself, by its arguments and never through a shell: the same commands `/longhaul:manage` runs in words. One action at a time; its result shows on the page it ran from, with the last lines of its output, every email in them masked. A sign-in opens the browser, as from a terminal, and waits up to 10 minutes. What you type in the pane goes to that command, never to Claude, and a password or a code is typed only in the browser. The arrow keys and Tab move, Enter presses, and Escape goes back to the list, or closes the pane from the list; each page has a **Back** button too, for where Escape is the panel's own. On the phone, over Remote Control, the pane shows the list alone, with "To add, sign in or remove an account, manage accounts from the computer." Where the pane cannot be shown at all, `/accounts` says why and names `/longhaul:manage`. An action cut off by a reload of the plugin shows as not known, and the rows are read again.
+
+**A failed sign-in marks its account** (since 0.3.3). When a turn of the main conversation stops on `authentication_failed` or `oauth_org_not_allowed`, the StopFailure hook keeps the chat's account and the time in `~/.longhaul/sign-in-failed.json`: the account whose folder is the chat's `CLAUDE_CONFIG_DIR`, or, with none set, the account on `~/.claude`, else `main`. A folder no account on the list has keeps nothing. Its line in `/accounts` says "sign-in failed", and its page says when and offers **Sign in**; `longhaul status` says under it "its sign-in failed at 14:05: run longhaul setup NAME --relogin". The mark goes once the account replies again (a newer usage reading than the failure), or when `longhaul setup` signs it in as its email.
 
 ### Restricting an account to repositories, and reserved folders
 
@@ -60,6 +86,31 @@ This conversation is already open in a terminal (process 41234). Close it there 
 Both checks read Claude Code's own records of its running processes (`sessions/<pid>.json`), in the default folder and every account's. `longhaul doctor` names a conversation open in two chats at once.
 
 **A chat open twice no longer misleads the panel** (fixed in 0.3.2). When one chat ran in the panel and, as a plain `claude --resume`, in a terminal on another account, the terminal copy's limit stop was written into the same conversation and taken for the panel's: the panel's account was recorded as limited, and the chat was left where it was. The panel now acts only on a limit stop its own Claude showed in its stream. A stop that only another copy wrote is left alone: nothing is recorded as limited, nothing moves, and a notification says the chat seems open twice and to close the other copy.
+
+### At a limit in the VS Code panel
+
+Since 0.3.3 the panel keeps the work going at a usage limit, in the chats its wrapper stays in. For `ask` and `never` that takes one key in `~/.longhaul/vscode.json`, a file of yours that Longhaul only reads (make it if it is not there):
+
+```json
+{"switch_mid_session": true}
+```
+
+It counts for the chats opened after it. With `auto` saved as the switching mode, the wrapper stays without it. Without it, in `ask` and `never`, a panel chat stays where it is at a limit, as before 0.3.3.
+
+**`ask`.** At the limit the wrapper writes the question to `~/.longhaul/questions/<chat>.json` and says it in a system notification too. Longhaul's hooks module looks for this chat's question every 3 seconds. For a new one it opens `/accounts` by itself, with a pop-up beside it, "Longhaul: Max hit its weekly limit. A question waits: type /accounts if it did not open." The question shows at the top of every page of `/accounts`, with two buttons:
+
+- "Max hit its weekly limit (resets Fri 02:00). Move this chat to Pro and carry on?", when another account allowed here has room. **Move and carry on** moves the chat to Pro now, with the carry-on message; **Wait for the reset** carries on on Max at its reset.
+- "Every account is at its limit. Pro resets first, at 14:00. Carry on there then?", when every account allowed here is at its limit. **Yes, carry on at 14:00** carries on on Pro at its reset; **No, I'll come back** leaves the chat as it is, and nothing is scheduled. When this account resets first, it asks "Max resets at 14:00. Carry on then?"
+
+A button runs `longhaul answer CHAT QID CHOICE`, which writes the answer beside the question, and the wrapper acts on it within a few seconds. That yes is the permission for that one move. No answer moves nothing, ever. While the question is open the chat stays on its account: a message you type then goes to Claude on that account, gets its limit error and stays in the conversation, so the account the answer leaves the chat on has it. A reply on the account after the limit (Claude Code's own wait carried on, or the limit passed) withdraws the question. One question at a time per chat, and none for a subagent's limit.
+
+**`auto`** moves the chat to an account with room without asking, as before. With every account at its limit it waits for the first one to reset and carries on there, and a notification says so: "Every account is at its limit; the panel chat carries on with Pro at 14:01."
+
+**`never`** carries on on this account at its own reset.
+
+**The carry-on.** It waits in `~/.longhaul/waits/<chat>.json` until a minute after the reset, since a reset time is approximate. Then, on the same account, the carry-on message goes to the Claude running; on another, the chat moves there first. It goes only to a chat that has been idle since its limit: when a reply came since (Claude Code's own wait carried on, or you did) or Claude Code said it continued the chat (`quota_auto_resume_fired`), Longhaul sends nothing. And it goes only to an account that can take it: one at its limit again, signed in as someone else or not allowed here makes `ask` ask again, `auto` pick again, and `never` wait for the next reset. A notification says when the chat carried on. The wrapper lives as long as the panel's chat: after a sleep, the carry-on goes at its first look once the Mac wakes; when the chat closes, VS Code closed included, its question and its carry-on go with it, and the log says so.
+
+**The status entry** ends with `question: /accounts` while a question waits, and `carries on at 14:01 on Pro` while a carry-on waits, before `update 0.3.4` when a newer Longhaul is out.
 
 ### What it writes outside `~/.longhaul`
 
