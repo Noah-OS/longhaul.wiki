@@ -1,7 +1,7 @@
-**Longhaul** keeps the thread in long Claude Code sessions: Claude saves where it is, Longhaul compacts, and the work picks up after a compaction, a resume or `/clear`. It also shows where a conversation's tokens went, and flags the tool calls that put a big file into the context whole or a file the context already holds. It is a Claude Code plugin and a terminal command in one Python file (plus a two-file VS Code launcher and a read-only display module for Claude Code's own status entry and pop-ups), standard library only. Since 0.3.2 it runs in OpenAI's Codex too ([Codex](Codex)). This wiki holds the detail; the [README](https://github.com/Noah-OS/longhaul#readme) is the step-by-step guide.
+**Longhaul** keeps the thread in long Claude Code sessions: Claude saves where it is, Longhaul compacts, and the work picks up after a compaction, a resume or `/clear`. It also shows where a conversation's tokens went, and flags the tool calls that put a big file into the context whole or a file the context already holds. It is a Claude Code plugin and a terminal command in one Python file (plus a two-file VS Code launcher and a hooks module for Claude Code's own status entry and pop-ups, auto-compact and the accounts screen), standard library only. Since 0.3.2 it runs in OpenAI's Codex too ([Codex](Codex)). This wiki holds the detail; the [README](https://github.com/Noah-OS/longhaul#readme) is the step-by-step guide.
 
 > [!NOTE]
-> The wiki describes the code on the default branch and is not versioned with it. For a release, the [changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md) and the [release notes](https://github.com/Noah-OS/longhaul/releases) are the record. This text matches 0.3.2.
+> The wiki describes the code on the default branch and is not versioned with it. For a release, the [changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md) and the [release notes](https://github.com/Noah-OS/longhaul/releases) are the record. This text matches 0.3.3.
 
 ## Vision
 
@@ -19,9 +19,9 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 | Each subagent runs on a model that fits its job | **Built; the saving is not measured yet.** [Auto Model](Auto-Model) gives Claude a short guide and logs every pick; a models trial measures it. |
 | Exploration reads less of what it does not need | **Partly.** [The guard](Context-Guard) flags the costliest reads, warn by default, and shows each flag; [the output filter](Context-Guard#the-output-filter) runs in shadow, counting what it would cut; [no saving is measured yet](Measurements). |
 | You can see what is set up, and what to do next | **Done.** [`longhaul doctor`](Installation#check-the-setup) is a read-only checklist; the first chat after an install or an update points to it. Since 0.3.2 it also counts the hooks each event runs and times Longhaul's own against their 100 ms budget ([Hooks](Hooks#the-hook-budget)). |
-| You can set Longhaul up without a terminal | **Done** in 0.3.2. `/longhaul:manage` runs the setup commands from a chat, each one after your yes in the chat ([Commands](Commands#from-a-chat)). |
+| You can set Longhaul up without a terminal | **Done** in 0.3.2. `/longhaul:manage` runs the setup commands from a chat, each one after your yes in the chat ([Commands](Commands#from-a-chat)). Since 0.3.3 `/accounts` manages the accounts with buttons ([The accounts screen](Account-Switching#the-accounts-screen-accounts)). |
 | Each optimisation is judged by the work's result, not by a token count | **Done for the guard.** The index, Auto Model and the Advisor have trials or benchmarks planned, under way or waiting ([Roadmap](Roadmap)). |
-| Long work carries on after a usage limit, a crash or a lost link | **Experimental.** [The supervisor](Account-Switching) is opt-in, checked against a fake Claude and in short live checks. In `ask`, the default, the terminal asks before it moves a chat, and before it runs one on an account its folder is not kept for. |
+| Long work carries on after a usage limit, a crash or a lost link | **Experimental.** [The supervisor](Account-Switching) is opt-in, checked against a fake Claude and in short live checks. In `ask`, the default, the terminal asks before it moves a chat, and before it runs one on an account its folder is not kept for; with every account at its limit it offers the first one to reset. Since 0.3.3 the VS Code panel asks too, in `/accounts`, in the chats Longhaul stays in, and carries a chat on at a reset ([At a limit in the VS Code panel](Account-Switching#at-a-limit-in-the-vs-code-panel)). |
 | The same help in Codex | **Built** in 0.3.2: the checkpoint, the context reminder, the guard, the output filter in shadow and Auto Model's log, with `inspect --agent codex` and the doctor's Codex line. Not the display, Longhaul's own compaction, the Advisor, a model lowered or account switching ([Codex](Codex)). |
 | Every integration can be off | **Done.** The index build is on by default and `LONGHAUL_INDEX=off` turns it off; Auto Model is a guide and `longhaul models off` turns it off; the Advisor is off by default. |
 | Longhaul depends on no other project | **Done.** One Python file, standard library only; it never installs another program. |
@@ -45,10 +45,10 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 - Structured checkpoints, putting them back, and keeping a long conversation small: the context reminder, auto-compact, the subagent reminder.
 - Guiding code exploration: the guard's advice, the code-index note, the index build; the output filter, measured before it cuts anything.
 - Guiding each subagent's model: Auto Model's guide, its optional cap, its log.
-- Setup and updates: `longhaul doctor`, the release notice, `longhaul update`, the hook budget; the setup commands from a chat (`/longhaul:manage`), each after your yes.
+- Setup and updates: `longhaul doctor`, the release notice and the status line's update word, `longhaul update`, the hook budget; the setup commands from a chat (`/longhaul:manage`), each after your yes, and the accounts screen (`/accounts`).
 - An adapter for OpenAI's Codex: the checkpoint, the context reminder, the guard, the output filter in shadow and Auto Model's log, `inspect --agent codex`, Codex's allowance in `usage`, and the doctor's Codex line.
 - Optional, switchable integrations: CodeGraph, Trail-Code, the Advisor experiment.
-- Supervising a terminal session across your own subscriptions (advanced, opt-in), and keeping a folder to the account it belongs to.
+- Supervising a terminal session, or a VS Code panel chat, across your own subscriptions (advanced, opt-in), asking at a limit and carrying on at a reset, and keeping a folder to the account it belongs to.
 - Benchmarks and trials of usage and of the work's quality; the tests, CI and releases.
 
 **Out of scope**
@@ -76,7 +76,7 @@ The aim is not the lowest token count. It is work that finishes, with less avoid
 | [Code index](Code-Index) | CodeGraph and Trail-Code: detection, the build, the local exclude, what was measured |
 | [Auto Model](Auto-Model) | Each subagent's model by how hard its job is: the guide, the log, the cap, the modes, the trial |
 | [Advisor experiment](Advisor-Experiment) | A stronger model's review at four decision points, off by default |
-| [Account switching](Account-Switching) | Carrying a conversation across your own subscriptions (advanced, experimental), the switching modes, reserved folders and `longhaul allow`, the VS Code panel |
+| [Account switching](Account-Switching) | Carrying a conversation across your own subscriptions (advanced, experimental), the switching modes, the accounts screen (`/accounts`), reserved folders and `longhaul allow`, the VS Code panel and its question at a limit |
 | [Codex](Codex) | Longhaul in OpenAI's Codex: the install, what runs there and what does not, `inspect --agent codex`, the doctor's Codex line, what it reads |
 | [Privacy and security](Privacy-and-Security) | What is written where, what is sent, and the reliability, compatibility and policy rules |
 | [Architecture](Architecture) | How the parts fit together, and the optional integrations |
