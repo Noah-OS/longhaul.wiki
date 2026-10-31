@@ -2,7 +2,7 @@
 
 - **Inside a session:** `/longhaul:inspect` shows the report for this conversation. `/longhaul:inspect <id>` shows another one.
 - **In a terminal:** `longhaul inspect [ID|PATH] [--json]`. Give a conversation's id, a short id that only one conversation starts with, or the path of its transcript; with nothing, it reads the latest conversation the status line recorded (without the status line, give the id). `--json` prints one record per number, with its metric, value, unit, source and confidence, so runs can be compared.
-- **The status line:** `longhaul statusline`, which `longhaul statusline install` sets in Claude Code's `settings.json` (see [Install](Installation)), shows the account and how much of its 5-hour and 7-day allowance is used, with the reset times. It also records each reading's context size, cache figures and API-price cost in a ledger that `inspect` reads.
+- **The status line:** `longhaul statusline`, which `longhaul statusline install` sets in Claude Code's `settings.json` (see [Install](Installation)), shows the account and how much of its 5-hour and 7-day allowance is used, with the reset times, and since 0.3.3 ` · update 0.3.4` at its end while a newer Longhaul is out ([Updates](Installation#updates)). It also records each reading's context size, cache figures and API-price cost in a ledger that `inspect` reads.
 - **The ledger:** `longhaul usage [--days N]` shows it per session and per account, each session named by its `--name` label, or by its project folder and short id, with each account's latest allowance reading first. Since 0.3.2 Codex's allowance comes after the accounts, read live from its newest chats ([Codex](Codex#from-the-terminal)).
 - **In a Codex chat:** `$longhaul:inspect`, or `longhaul inspect --agent codex [ID|PATH]` in a terminal ([below](#a-codex-chats-report)).
 - **Inside Claude Code, the VS Code panel included:** the [Longhaul display](#the-longhaul-display) shows the account, its allowance and the context size, and a pop-up for each thing Longhaul does.
@@ -86,7 +86,7 @@ VS Code's Claude panel shows no status line and no hook message, so until 0.2.3 
 work · 5h 62% · week 71% · context 180k
 ```
 
-The allowance comes from the readings the status line keeps (the VS Code wrapper and `longhaul pipe` keep them too); without one, the entry shows the account and the context alone.
+The allowance comes from the readings the status line keeps (the VS Code wrapper and `longhaul pipe` keep them too); without one, the entry shows the account and the context alone. Since 0.3.3 the entry adds `question: /accounts` while this chat's question at a usage limit waits, `carries on at 14:01 on Pro` while a carry-on waits ([At a limit in the VS Code panel](Account-Switching#at-a-limit-in-the-vs-code-panel)), and, last, `update 0.3.4` while a newer Longhaul is out.
 
 **A pop-up for each event** of this chat:
 
@@ -95,13 +95,13 @@ The allowance comes from the readings the status line keeps (the VS Code wrapper
 - the context reminder, and auto-compact's compaction;
 - each read the guard flagged in this chat, advised on or refused (a subagent's flags show nothing: the main chat did not make that read);
 - a prompt refused because the folder is kept for another account;
-- a move to another account at a usage limit, in the VS Code panel;
+- a move to another account at a usage limit, in the VS Code panel, and a question at a limit waiting in `/accounts`;
 - a turn stopped at a rate or usage limit, on a failed sign-in, on a billing error or with the account on hold, and a wait at a usage limit that needs you (press Enter, or send a message once it resets);
 - a code map starting to build;
 - a newer Longhaul out, or installed but not loaded in this chat;
 - the first chat's setup line after an install or an update.
 
-**It only reads.** The display reads `~/.longhaul` (`accounts.json`, `usage/`, and the new lines of `longhaul.log`, at most 64 KB a turn) and sends nothing anywhere. Any failure shows nothing.
+**It only reads.** The display reads `~/.longhaul` (`accounts.json`, `usage/`, `release.json`, and the new lines of `longhaul.log`, at most 64 KB a turn), the plugin's own manifest, and this chat's question and carry-on as the accounts screen last found them, and sends nothing anywhere. Any failure shows nothing.
 
 ## What each number means
 

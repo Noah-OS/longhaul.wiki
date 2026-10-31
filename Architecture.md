@@ -1,6 +1,6 @@
 ## How it fits together
 
-Fourteen hooks, one hooks module, four skills and `longhaul.py`, and a second plugin, `longhaul-advisor`, with the Advisor experiment's skill and agent. Since 0.3.2 a Codex layer sits beside them in the same repository ([below](#in-codex)). Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display and auto-compact) runs inside Claude Code and only reads; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
+Fourteen hooks, one hooks module, four skills and `longhaul.py`, and a second plugin, `longhaul-advisor`, with the Advisor experiment's skill and agent. Since 0.3.2 a Codex layer sits beside them in the same repository ([below](#in-codex)). Every hook runs the plugin's own `longhaul.py` with `python3`; the module (`hooks/index.ts`: the display, auto-compact and, since 0.3.3, the accounts screen) runs inside Claude Code; the display only reads, and the accounts screen runs `longhaul.py` only when you press one of its buttons; what Longhaul keeps goes to `~/.longhaul`; `inspect` reads it back beside the conversation's transcripts.
 
 ```mermaid
 flowchart LR
@@ -86,8 +86,8 @@ Codex reads `.codex-plugin/plugin.json`, never Claude Code's manifest. It names 
 
 | Part | In Longhaul | State |
 |---|---|---|
-| Command line | `longhaul`: `inspect`, `usage`, `status`, `doctor`, `statusline`, `setup`, `add`, `remove`, `switch`, `allow`, `clear`, `models`, `trial`, `vscode`, `update`, `uninstall`, `advisor`, `pipe` ([Commands](Commands)) | Ready |
-| Setup from a chat | `/longhaul:manage`, and the forms of the setup commands the plugin's `bin/longhaul` lets through, each run after your yes in the chat ([From a chat](Commands#from-a-chat)) | In the plugin |
+| Command line | `longhaul`: `inspect`, `usage`, `status`, `doctor`, `statusline`, `setup`, `add`, `remove`, `switch`, `allow`, `answer`, `clear`, `models`, `trial`, `vscode`, `update`, `uninstall`, `advisor`, `pipe` ([Commands](Commands)) | Ready |
+| Setup from a chat | `/longhaul:manage`, and the forms of the setup commands the plugin's `bin/longhaul` lets through, each run after your yes in the chat ([From a chat](Commands#from-a-chat)); since 0.3.3, `/accounts`, the same for the accounts with buttons, and the panel's question at a limit ([The accounts screen](Account-Switching#the-accounts-screen-accounts)) | In the plugin |
 | Core | `longhaul.py`: settings from `LONGHAUL_*` variables, records under `~/.longhaul` written whole and readable by you alone, one log | Ready |
 | Usage report | `inspect`, the status line and its ledger, `usage` ([Usage report](Usage-Report)) | In the plugin |
 | Display | The status entry and the pop-ups inside Claude Code, the VS Code panel included ([The Longhaul display](Usage-Report#the-longhaul-display)) | In the plugin |
