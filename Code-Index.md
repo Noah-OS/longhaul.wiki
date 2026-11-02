@@ -26,7 +26,7 @@ It never runs:
 
 **A map is looked for** in the session's folder and each folder above it, up to the repository's top, never in your home folder or a folder above it. CodeGraph keeps its own files in `~/.codegraph/` and Trail's init writes `~/.trail/`; since 0.2.0 neither makes every project under your home folder look mapped. Outside a git work tree only the session's folder is looked in.
 
-**`longhaul doctor`** says whether each program is found on PATH and runnable. A program that is there but not executable (seen once with Trail-Code installed through npm) is ✘, with its `chmod +x` as the next step: until then neither the shell nor Longhaul can run it, and no map is built.
+**`longhaul doctor`** says whether each program is found on PATH and runnable. A program that is there but not executable (seen once with Trail-Code installed through npm) is ✘, with its `chmod +x` as the next step: until then neither the shell nor Longhaul can run it, and no map is built. Since 0.3.5, Trail-Code's hooks left with no map are ✘ too: Trail-Code's init writes hooks in a project's `.claude/settings.json` that run `.trail/hook.cjs`, and with the `.trail/` folder gone they fail in every chat there. Doctor looks in the folder it runs in and in each project Longhaul ran Trail-Code in, and gives the command that builds the map again, or the hooks to remove.
 
 <details>
 <summary><b>What each program writes</b>, and which of it was measured</summary>
