@@ -1,6 +1,17 @@
 ## A code index, built for you
 
-On by default since 0.2.2, for CodeGraph and Trail-Code both; `LONGHAUL_INDEX=off` in the environment Claude Code starts with turns it off. Whether a map saves tokens is not yet measured. If `codegraph` or `trail` is on that PATH, and executable, the startup hook builds that program's map for the repository you open when it has none: `codegraph init -y` when no `.codegraph/` is in the project folder or above it, up to the repository's top; `trail init --yes --no-global --no-statusline --no-agents` when no `.trail/` is. Both run when both programs are installed and both maps are missing. The init runs in the repository's top level (the nearest folder with a `.git`), in the background, detached from the hook, so the session is usable at once. You are told in one line that the init started and where its log is, and the [display](Usage-Report#the-longhaul-display) shows a pop-up; the model is told in one sentence that the map is for later sessions and to search as it would without one. The next session finds the map; for CodeGraph the guard's index note and nudge then take over, for Trail its own hook speaks.
+On by default since 0.2.2, and for CodeGraph only since 0.3.6. `LONGHAUL_INDEX` in the environment Claude Code starts with sets it:
+
+- unset or `on`: CodeGraph only;
+- `all`: CodeGraph and Trail-Code, as before 0.3.6;
+- `off`: nothing.
+
+By default Longhaul runs no `trail` command at all, neither an init nor a rebuild. A project already set up keeps its `.trail/` files and Trail's hooks, and Longhaul deletes nothing. Two measures, below, found no token saving from a map.
+
+If `codegraph` (or, with `all`, `trail`) is on that PATH and executable, the startup hook builds that program's map for the repository you open, when the repository has none:
+
+- `codegraph init -y` when no `.codegraph/` is in the project folder or above it, up to the repository's top;
+- with `all`, `trail init --yes --no-global --no-statusline --no-agents` when no `.trail/` is. The init runs in the repository's top level (the nearest folder with a `.git`), in the background, detached from the hook, so the session is usable at once. You are told in one line that the init started and where its log is, and the [display](Usage-Report#the-longhaul-display) shows a pop-up; the model is told in one sentence that the map is for later sessions and to search as it would without one. The next session finds the map; for CodeGraph the guard's index note and nudge then take over, for Trail its own hook speaks.
 
 **Kept out of `git status`.** Before the program runs, when the repository's own rules do not ignore its map folder already, Longhaul adds two lines to the repository's local exclude file, `.git/info/exclude` (in a linked worktree, the main repository's, which every worktree reads):
 
@@ -50,11 +61,53 @@ It never runs:
 
 </details>
 
+<details>
+<summary><b>Measured again, on a larger repository:</b> fewer searches and somewhat faster, no token saving</summary>
+
+<br>
+
+**Setup.** On 2026-11-02 the same method ran on a larger project: two clones at one commit, plain and indexed, 5 `claude -p --model opus` runs each, interleaved, with the same allowed tools. The question traced one message from an HTTP route to the database row that records the turn, across 4 core files; a pilot took 17 requests without the index.
+
+**Medians, plain against indexed:**
+
+| Measure | Plain | Indexed |
+|---|---|---|
+| Search calls | 16 | 8 |
+| Read calls | 13 | 9 |
+| Characters read | 99,410 | 68,883 |
+| Prompt tokens carried | 1,391,896 | 1,411,069 |
+| Requests | 18 | 17 |
+| Context peak (tokens) | 102,700 | 112,105 |
+| Cost per run | $1.01 | $1.07 |
+| Duration, API stalls taken out | 159 s | 115 s |
+
+The duration ranges touch: the plain runs alone met API stalls, and the medians above have them taken out.
+
+**Answers.** All 10 answers, graded blind against the code, named every fact of the key and all 4 core files. The plain answers named more correct neighbouring files (median 5 against 2), and two indexed answers each made one minor wrong claim off the path.
+
+**Verdict.** By the rule set before the run (a saving counts only if the indexed medians sit below the plain range), there was no saving. The index replaced about half the searches and a third of the reading, but carried no fewer tokens, cost no less and raised the context peak.
+
+</details>
+
 Longhaul's part is to show whether an index helps: `/longhaul:inspect` counts the calls per tool, the searches repeated with nothing changed in between and the files read again, so you can see how search-heavy a session was before you add one. A search in that count is a Grep or Glob call, or a Bash `grep`, `rg`, `ag`, `find` or `fd` (`git grep` is not counted: by the program alone it cannot be told from `git log`). When a conversation made 20 or more searches and no index was seen (no `.codegraph/` or `.trail/` folder in the project folder or above it up to the repository's top, and no `codegraph` or `trail` call), the report's Search section says so and names the install: `npm i -g @colbymchenry/codegraph` (or `curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh`), then `codegraph init` in the project. Where the index exists, the guard says so to the model rather than to you: once at a new session's start, and once more to any context, the main conversation or a subagent, whose count of Bash searches reaches twenty, naming `codegraph explore` and the `codegraph_explore` tool for symbol and dependency questions and leaving `grep` and `rg` for plain text; it is context, never a denial (see [Hooks](Hooks)). CodeGraph's own installer may write a section into your instructions file, sets up permissions and a prompt hook for its tools in Claude Code unless told not to, and asks you about telemetry up front.
 
-**[Trail-Code](https://github.com/trailhq/Trail-Code)** (formerly Graft, MIT) is the other map Longhaul knows: a tree-sitter index of files, functions and calls, plus "learnings", decisions saved from your conversations as files under `.trail/` and committed for your team. Its README reports 46% fewer tool calls over 162 runs and 33 of 50 SWE-bench issues solved against 27 without: self-reported, not independently replicated, and not measured here. Its full `trail init` wires Claude Code deeply (hooks and the status line in `~/.claude/settings.json`, its MCP server in `~/.claude.json`) and seeds learnings from your past transcripts and merged pull requests. Longhaul runs it with `--no-global --no-statusline --no-agents`, and by default, so Trail's hook lands in each repository's `.claude/settings.json` where Trail is installed: in the run measured here `~/.claude/settings.json` and `~/.claude.json` were unchanged and your status line is left alone; whether that form still seeds learnings was not checked. Claude Code has one status line, and Trail's init sets it unless one is set already. `inspect` counts a `.trail/` map, a `trail_*` call or a `trail` command in Bash as an index seen, the same as CodeGraph's.
+**[Trail-Code](https://github.com/trailhq/Trail-Code)** (formerly Graft, MIT) is the other map Longhaul knows: a tree-sitter index of files, functions and calls, plus "learnings", decisions saved from your conversations as files under `.trail/` and committed for your team. Its README reports 46% fewer tool calls over 162 runs and 33 of 50 SWE-bench issues solved against 27 without: self-reported, not independently replicated, and not measured here. Its full `trail init` wires Claude Code deeply (hooks and the status line in `~/.claude/settings.json`, its MCP server in `~/.claude.json`) and seeds learnings from your past transcripts and merged pull requests. With `LONGHAUL_INDEX=all` (by default from 0.2.2 to 0.3.5), Longhaul runs it with `--no-global --no-statusline --no-agents`, so Trail's hook lands in each repository's `.claude/settings.json` where Trail is installed: in the run measured here `~/.claude/settings.json` and `~/.claude.json` were unchanged and your status line is left alone; whether that form still seeds learnings was not checked. Claude Code has one status line, and Trail's init sets it unless one is set already. `inspect` counts a `.trail/` map, a `trail_*` call or a `trail` command in Bash as an index seen, the same as CodeGraph's.
 
-Longhaul never installs either program. Where one is installed, it runs its init for you by default, since 0.2.2; `LONGHAUL_INDEX=off` turns that off. A benchmark over three task shapes (a single symbol, a dependency trace across files, a feature across modules) decides whether it stays on by default; the one question measured so far (above) showed no saving, and a cost. What each init writes, and which of it was measured, is in [A code index, built for you](#a-code-index-built-for-you). The links and the decision are yours.
+**A saved lesson, measured** (2026-11-02, Trail-Code with `DO_NOT_TRACK=1`, 5 `claude -p --model opus` runs per arm). The task was a small project whose tests must run with a scratch data folder, a rule written nowhere a fresh session would find it:
+
+| Arm | Runs that repeated the mistake |
+|---|---|
+| No lesson | 5 of 5 |
+| The lesson saved with `trail note` | 0 of 5 |
+| The same lesson as one line in the project's `CLAUDE.md` | 0 of 5 |
+
+- Both lessons against none: Fisher p = 0.008 each. Between the two: p = 1.
+- The `CLAUDE.md` line took one tool call and two turns fewer, cost about 22% less, and does not depend on the prompt sharing words with the lesson's title, as Trail's match does.
+- Generic platform mistakes (`timeout`, GNU `sed -i`) were never made in the first place, so there was nothing for a lesson to prevent.
+
+So a lesson helps, and a line in `CLAUDE.md` gives the same result for less. That, and Trail's telemetry being on for the whole machine by default, is why Longhaul no longer runs Trail-Code's init by default since 0.3.6, and the doctor no longer suggests it.
+
+Longhaul never installs either program. Where CodeGraph is installed, it runs its init for you by default, since 0.2.2; `LONGHAUL_INDEX=off` turns that off and `all` adds Trail-Code. Two measures (above) showed no token saving from CodeGraph: on this repository a cost, and on a larger one fewer searches and somewhat faster answers. What each init writes, and which of it was measured, is in [A code index, built for you](#a-code-index-built-for-you). The links and the decision are yours.
 
 ## In Codex
 

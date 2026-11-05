@@ -39,7 +39,7 @@ Here, in ~/work/client: work may be used.
 
 Each account's line gives its plan, its sign-in ("signed in", "NOT signed in", "signed in as someone else", "sign-in failed" or "could not check"), its limit or its week's use, and where it may be used. Enter opens a line's page:
 
-- **An account's page:** its plan and sign-in, its 5-hour and week use with their resets, its limit, a failed sign-in, where it may be used, its email, masked (`y•••@example.com`), and its folder. **Sign in again** runs `longhaul setup NAME --relogin`; it is **Sign in** (`setup NAME`) for an account that is not signed in or is signed in as someone else, and `setup NAME --relogin` again after a failed sign-in. **Remove** asks first ("Remove work from Longhaul's list? Its folder and sign-in stay.") and runs `remove NAME`.
+- **An account's page:** its plan and sign-in, its 5-hour and week use with their resets, its limit, a failed sign-in, where it may be used, its email, masked (`y•••@example.com`), and its folder. **Sign in again** runs `longhaul setup NAME --relogin`; it is **Sign in** (`setup NAME`) for an account that is not signed in or is signed in as someone else, and `setup NAME --relogin` again after a failed sign-in. **Remove** asks first ("Remove work from Longhaul's list? Its folder and sign-in stay.") and runs `remove NAME`. Below them, since 0.3.6, **Folders**: "anywhere", or each folder the account is kept to, with a **Remove** button; an **Add a folder** field (starting with `/` or `~/`) and its **Add folder** button; and **Anywhere**, which drops the list. They run `folders NAME --remove PATH`, `--add PATH` and `--anywhere` ([below](#restricting-an-account-to-repositories-and-reserved-folders)). When other accounts keep every folder, the page says so in a warning and the account's line says "used nowhere".
 - **+ Add account:** the name, the email and, if you want, the folders it may be used in ("only in", split by commas, each starting with `/` or `~/`), checked in the pane before it runs `add NAME EMAIL --repo PATH...`.
 - **Settings:** switching at a limit, `ask`, `auto` or `never` (`switch MODE`, saved as `longhaul switch` saves it), with a line when the VS Code panel uses another mode, set by `"switch"` in `~/.longhaul/vscode.json`; the VS Code panel on Longhaul's accounts, **Turn on** or **Turn off** (`vscode on --yes`, `vscode off`; then reload VS Code); and **Forget recorded limits** (`clear`).
 
@@ -49,9 +49,31 @@ The pane reads `longhaul status --json` when it opens and after each action, and
 
 ### Restricting an account to repositories, and reserved folders
 
-`longhaul add NAME EMAIL --repo ~/work/client` (repeat `--repo` for more), or add `"repositories": ["~/work/client"]` to that account in `~/.longhaul/accounts.json` by hand. An account with the list is used only in those repositories and the ones inside them, compared by real path: a symlink to one counts, a symlinked folder inside one that leads elsewhere does not.
+`longhaul add NAME EMAIL --repo ~/work/client` (repeat `--repo` for more), or add `"repositories": ["~/work/client"]` to that account in `~/.longhaul/accounts.json` by hand.
 
-**A folder an account's list names is reserved for it.** Since 0.2.1, only the accounts whose lists name a repository, or a folder above it, are used there; an account allowed anywhere is not. So with a `work` account kept to `~/work` and a `personal` account allowed anywhere, a chat in `~/work/client` runs on `work` alone and never spends personal tokens, and at `work`'s limit Longhaul waits for its reset instead of moving the work. Elsewhere, the accounts allowed anywhere are used. Outside them Longhaul never starts, resumes or moves a conversation on it, whatever `--account` or the session's record says: `--account` naming it there is refused with exit 2 and one line; a conversation that last ran on it is picked up on an allowed account, and Longhaul says so; with no account allowed it stops before starting Claude with one line naming the folder and each account's list (exit 1), and the VS Code panel refuses the chat with a notification instead of running Claude unchanged. A value that is not a list of absolute paths allows the account nowhere, and `longhaul status` says so. An `accounts.json` that cannot be read refuses rather than falling back to one unrestricted account: `longhaul` and `pipe` exit 2 with the reason, the panel refuses the chat, and `status` shows it; a missing file works as before. An account without the list may be used anywhere but in the folders another account's list reserves. `longhaul status` shows each restricted account's list. The repository is the folder Longhaul runs in, taken up to the nearest folder with a `.git`. The log names the account and the repository, never an email it did not name before.
+Since 0.3.6, **`longhaul folders NAME`** says where an account may be used and changes it without a hand edit:
+
+- With no option it only reads.
+- `--add PATH` adds a folder (repeat it). The path is kept as written, `~` included; it must be absolute, and one that does not exist yet is kept with a note.
+- `--remove PATH` takes one off, matched by real path.
+- `--anywhere` drops the list.
+
+Taking the last folder off has the same effect as `--anywhere`. An unknown account, a relative path or a `--remove` that matches nothing writes nothing (exit 2). `/accounts` does the same with buttons on each account's page. `/longhaul:manage` cannot run it yet: the plugin's shim allows only the commands it lists.
+
+An account with the list is used only in those repositories and the ones inside them, compared by real path: a symlink to one counts, a symlinked folder inside one that leads elsewhere does not.
+
+**A folder an account's list names is reserved for it.** Since 0.2.1, only the accounts whose lists name a repository, or a folder above it, are used there; an account allowed anywhere is not. So with a `work` account kept to `~/work` and a `personal` account allowed anywhere, a chat in `~/work/client` runs on `work` alone and never spends personal tokens, and at `work`'s limit Longhaul waits for its reset instead of moving the work. Elsewhere, the accounts allowed anywhere are used. Outside them Longhaul never starts, resumes or moves a conversation on it, whatever `--account` or the session's record says: `--account` naming it there is refused with exit 2 and one line; a conversation that last ran on it is picked up on an allowed account, and Longhaul says so; with no account allowed it stops before starting Claude with one line naming the folder and each account's list (exit 1), and the VS Code panel refuses the chat with a notification instead of running Claude unchanged. A value that is not a list of absolute paths allows the account nowhere, and `longhaul status` says so. An `accounts.json` that cannot be read refuses rather than falling back to one unrestricted account: `longhaul` and `pipe` exit 2 with the reason, the panel refuses the chat, and `status` shows it; a missing file works as before. An account without the list may be used anywhere but in the folders another account's list reserves.
+
+**`/` on a list reserves every folder.** An account added beside it with no list is then used nowhere. Before 0.3.6 nothing said why, and `--account` named the wrong cause. Now:
+
+- `add` says it in one line.
+- `longhaul folders`, `status`, `/accounts` and the doctor name the accounts that keep it out.
+- `--account` names the accounts the folder is kept for.
+- `status --json` gives them as `kept_out_by`.
+
+Adding a folder to that account shares the folder with the `/` accounts, while `/` stays on their lists. Taking `/` off their lists gives the folders back to the accounts with no list.
+
+`longhaul status` shows each restricted account's list. The repository is the folder Longhaul runs in, taken up to the nearest folder with a `.git`. The log names the account and the repository, never an email it did not name before.
 
 **When a kept folder's accounts are all at their limit**, `longhaul` in a terminal, in `ask`, asks before it waits for their reset whether to run the conversation on another account:
 
@@ -110,7 +132,18 @@ A button runs `longhaul answer CHAT QID CHOICE`, which writes the answer beside 
 
 **`never`** carries on on this account at its own reset.
 
-**The carry-on.** It waits in `~/.longhaul/waits/<chat>.json` until a minute after the reset, since a reset time is approximate. Then, on the same account, the carry-on message goes to the Claude running; on another, the chat moves there first. It goes only to a chat that has been idle since its limit: when a reply came since (Claude Code's own wait carried on, or you did) or Claude Code said it continued the chat (`quota_auto_resume_fired`), Longhaul sends nothing. And it goes only to an account that can take it: one at its limit again, signed in as someone else or not allowed here makes `ask` ask again, `auto` pick again, and `never` wait for the next reset. A notification says when the chat carried on. The wrapper lives as long as the panel's chat: after a sleep, the carry-on goes at its first look once the Mac wakes; when the chat closes, VS Code closed included, its question and its carry-on go with it, and the log says so.
+**The carry-on.** It waits in `~/.longhaul/waits/<chat>.json` until a minute after the reset, since a reset time is approximate. Then, on the same account, the carry-on message goes to the Claude running; on another, the chat moves there first. It goes only to a chat that has been idle since its limit. If a reply came since its latest stop (Claude Code's own wait carried on, or you did), or Claude Code said it continued the chat (`quota_auto_resume_fired`), Longhaul sends nothing. Since 0.3.6 only the chat's own reply counts: a top-level assistant message, not a subagent's line, an API error, or Claude Code's own `<synthetic>` message. Before 0.3.6 any of those skipped the carry-on. And it goes only to an account that can take it: one at its limit again, signed in as someone else or not allowed here makes `ask` ask again, `auto` pick again, and `never` wait for the next reset. A notification says when the chat carried on. The wrapper lives as long as the panel's chat: after a sleep, the carry-on goes at its first look once the Mac wakes; when the chat closes, VS Code closed included, its question and its carry-on go with it, and the log says so.
+
+**A running chat sees your changes** (since 0.3.6). The terminal's `longhaul`, the panel's wrapper and `longhaul pipe` read `accounts.json`, `config.json` and, in the panel, `vscode.json` again when one changes. They check before each pick of an account, each limit decision, question and carry-on, and every few seconds while waiting for a reset. Before 0.3.6 a chat kept what it read when it started, until it was reopened.
+
+- **`--switch` and `LONGHAUL_SWITCH` still win** over a saved mode.
+- **A file that cannot be read** keeps what was read before, said once in the log.
+- **In auto**, a carry-on waiting for a reset goes at once when an account allowed in the folder has room.
+- **In ask**, a question about the first reset is asked again as a move.
+- **A chat whose account was removed**, or is no longer allowed in its folder:
+  - in auto, it moves to an allowed account the next time it is idle, with no carry-on message;
+  - in ask or never, it stays and says so once, and closing and reopening the chat moves it.
+- **`longhaul remove NAME`** names the chats still running on that account and says which of these happens.
 
 **The status entry** ends with `question: /accounts` while a question waits, and `carries on at 14:01 on Pro` while a carry-on waits, before `update 0.3.4` when a newer Longhaul is out.
 
