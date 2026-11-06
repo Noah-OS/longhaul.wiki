@@ -17,7 +17,7 @@ flowchart LR
 
     subgraph code["longhaul.py"]
         guard["guard<br/>warn, block or off;<br/>the reminders"]
-        filter["output filter<br/>shadow, lossless, on or off"]
+        filter["output filter<br/>off, shadow, lossless or on"]
         reminder["reminder"]
         accountcheck["account check"]
         restore["checkpoint<br/>puts the state back"]

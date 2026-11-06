@@ -41,7 +41,7 @@ Longhaul: told Codex README.md is 51 KB; reading only the part it needs keeps th
 
 In Codex the guard counts no searches and sends no search nudge, and it gives no advice on a sub-agent's long wait, which is about Claude's prompt cache ([Context guard](Context-Guard#in-codex)).
 
-**The output filter, in shadow.** After a shell command with 1,500 characters of output or more, the filter logs what `lossless` and `on` would cut, and changes nothing, whatever `LONGHAUL_FILTERS` says; `off` turns it off. Its log is `~/.longhaul/filters/codex-<id>.jsonl`, and `inspect --agent codex` shows it.
+**The output filter, in shadow.** Off by default since 0.3.8. With `LONGHAUL_FILTERS` naming a mode, after a shell command with 1,500 characters of output or more, the filter logs what `lossless` and `on` would cut, and changes nothing. Its log is `~/.longhaul/filters/codex-<id>.jsonl`, and `inspect --agent codex` shows it.
 
 **Auto Model's log.** Before each `spawn_agent` call, one line in `~/.longhaul/longhaul.log` names the agent type (Codex's `default` when none is named), the model, the reasoning effort, and whether the call forks the chat:
 

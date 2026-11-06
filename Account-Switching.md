@@ -39,7 +39,7 @@ Here, in ~/work/client: work may be used.
 
 Each account's line gives its plan, its sign-in ("signed in", "NOT signed in", "signed in as someone else", "sign-in failed" or "could not check"), its limit or its week's use, and where it may be used. Enter opens a line's page:
 
-- **An account's page:** its plan and sign-in, its 5-hour and week use with their resets, its limit, a failed sign-in, where it may be used, its email, masked (`y•••@example.com`), and its folder. **Sign in again** runs `longhaul setup NAME --relogin`; it is **Sign in** (`setup NAME`) for an account that is not signed in or is signed in as someone else, and `setup NAME --relogin` again after a failed sign-in. **Remove** asks first ("Remove work from Longhaul's list? Its folder and sign-in stay.") and runs `remove NAME`. Below them, since 0.3.6, **Folders**: "anywhere", or each folder the account is kept to, with a **Remove** button; an **Add a folder** field (starting with `/` or `~/`) and its **Add folder** button; and **Anywhere**, which drops the list. They run `folders NAME --remove PATH`, `--add PATH` and `--anywhere` ([below](#restricting-an-account-to-repositories-and-reserved-folders)). When other accounts keep every folder, the page says so in a warning and the account's line says "used nowhere".
+- **An account's page:** its plan and sign-in, its 5-hour and week use with their resets, its limit, a failed sign-in, where it may be used, its email, masked (`y•••@example.com`), and its folder. **Sign in again** runs `longhaul setup NAME --relogin`; it is **Sign in** (`setup NAME`) for an account that is not signed in or is signed in as someone else, and `setup NAME --relogin` again after a failed sign-in. **Remove** asks first ("Remove work from Longhaul's list? Its folder and sign-in stay.") and runs `remove NAME`. Below them, since 0.3.6, **Folders**: "anywhere", or each folder the account is kept to, with a **Remove** button; an **Add a folder** field (starting with `/` or `~/`) and its **Add folder** button; and **Anywhere**, which drops the list. They run `folders NAME --remove PATH`, `--add PATH` and `--anywhere` ([below](#restricting-an-account-to-repositories-and-reserved-folders)). When other accounts keep every folder, the page says so in a warning and the account's line says "used nowhere". Below Folders, since 0.3.8, whether it is a **fallback** ("Fallback: used only when no other account allowed here has room", or "Normal account") and the button that turns it the other way, **Use as fallback** or **Use as a normal account** (`fallback NAME on`, `off`; [below](#a-fallback-account)); a fallback's line says "fallback".
 - **+ Add account:** the name, the email and, if you want, the folders it may be used in ("only in", split by commas, each starting with `/` or `~/`), checked in the pane before it runs `add NAME EMAIL --repo PATH...`.
 - **Settings:** switching at a limit, `ask`, `auto` or `never` (`switch MODE`, saved as `longhaul switch` saves it), with a line when the VS Code panel uses another mode, set by `"switch"` in `~/.longhaul/vscode.json`; the VS Code panel on Longhaul's accounts, **Turn on** or **Turn off** (`vscode on --yes`, `vscode off`; then reload VS Code); and **Forget recorded limits** (`clear`).
 
@@ -58,7 +58,7 @@ Since 0.3.6, **`longhaul folders NAME`** says where an account may be used and c
 - `--remove PATH` takes one off, matched by real path.
 - `--anywhere` drops the list.
 
-Taking the last folder off has the same effect as `--anywhere`. An unknown account, a relative path or a `--remove` that matches nothing writes nothing (exit 2). `/accounts` does the same with buttons on each account's page. `/longhaul:manage` cannot run it yet: the plugin's shim allows only the commands it lists.
+Taking the last folder off has the same effect as `--anywhere`. An unknown account, a relative path or a `--remove` that matches nothing writes nothing (exit 2). `/accounts` does the same with buttons on each account's page. Since 0.3.8 `/longhaul:manage` runs it too, each change after your yes in the chat.
 
 An account with the list is used only in those repositories and the ones inside them, compared by real path: a symlink to one counts, a symlinked folder inside one that leads elsewhere does not.
 
@@ -82,6 +82,26 @@ longhaul The account kept for ~/work/client (work) is at its limit. Run this con
 ```
 
 It offers only an account allowed anywhere, never one kept for other repositories, that is not at its limit and is signed in as its email. On `y` it runs the conversation there, and allows that chat on that account in that folder for 30 days, as `longhaul allow` does (below), so its prompts go through. On `n`, Enter, or no answer by the reset, it waits, and nothing moves. `auto` never runs a kept folder's chat elsewhere, and `never` asks nothing: both wait for the reset.
+
+### A fallback account
+
+Since 0.3.8, an account can be a **fallback**: one used only when no other account allowed in that folder has room. That suits a work subscription you allow everywhere but want spent last.
+
+Without the mark, Longhaul picks among the accounts allowed here that are not at a limit. It takes one that is not nearly full first, and among those the one whose unused allowance expires soonest. So an account whose week resets sooner can take a chat while another account still has plenty of room. A fallback changes that:
+
+- **At a limit** the chat moves to a normal account with room, even when the fallback's allowance expires sooner. It goes to the fallback only when every normal account is at its limit or not allowed there.
+- **The early move** off a nearly full account (in `auto`) never goes to a fallback.
+- **A chat on a fallback stays there** when a normal account has room again. Nothing moves it back; a later limit picks again.
+- **With every account at its limit**, the first reset still wins. At the same reset, a normal account goes first.
+- **A new chat** starts on a normal account when one has room.
+
+Set it in `/accounts`: open the account and press **Use as fallback**, or **Use as a normal account** to undo it. In a terminal:
+
+- `longhaul fallback NAME` says whether an account is a fallback.
+- `longhaul fallback NAME on` marks it, and `off` makes it a normal account again.
+- `longhaul add NAME EMAIL --fallback` marks a new account at once.
+
+It writes `"fallback": true` on the account in `~/.longhaul/accounts.json`, keeping the other keys and the accounts' order. Any other value counts as a normal account. `longhaul status` shows "fallback:" under the account, `status --json` gives `fallback`, the doctor writes "(fallback)" after its name, and the account's line in `/accounts` says "fallback". A chat's `/longhaul:manage` does not run it: the plugin refuses it, so the mark changes only with the button or in a terminal.
 
 ### A chat on the wrong account
 

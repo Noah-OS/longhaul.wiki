@@ -50,10 +50,10 @@ After each `Bash` call, a [`PostToolUse` hook](Hooks) can hand Claude a shorter 
 
 | Level | What happens |
 |---|---|
-| **shadow** | The default. Nothing changes; the hook logs, by size alone, what `lossless` and `on` would have cut. |
+| **shadow** | Nothing changes; the hook logs, by size alone, what `lossless` and `on` would have cut. The default from 0.3.0 to 0.3.7. |
 | **lossless** | Colour codes go; a progress line redrawn in place keeps its last state; three or more identical lines in a row become one, marked `[×n]`; grep's matches are grouped under each file's name; in a search's or a listing's output, a long folder every path starts with is said once. Nothing is lost. |
 | **on** | The lossless steps, then: passed tests (pytest, jest, vitest, mocha, `npm test`, `go test`, `cargo test`), and install, build and download progress (pip, npm, pnpm, yarn and bun, cargo, go, docker, brew); and, past 12,000 characters, the middle of the output, keeping the first 7,000 and the last 2,000. |
-| **off** | Nothing. The hook stops after a Python start. |
+| **off** | The default since 0.3.8. Nothing: the hook stops after a Python start, before loading Longhaul. |
 
 Claude Code hands a hook's shorter output on since 2.1.310; on an older version the output stays whole.
 
@@ -61,7 +61,9 @@ Claude Code hands a hook's shorter output on since 2.1.310; on an older version 
 
 **What it leaves alone.** A file Claude asked to print (`cat`, `sed`, `head`, `tail`, `less`, `bat`, `xxd` and the like, through `sudo`, `xargs` or `bash -c` too); a diff (`git diff`, `git show`, `diff`, `delta`); an output in a format chosen on the command line (`--json`, `--format`, `--porcelain`, `jq`); a command in the background; an output under 1,500 characters; a command that reads a saved output. And every call while the hook of another output filter Longhaul knows is in Claude Code's settings, the user's or the project's: then that filter runs, and Longhaul steps aside.
 
-**What it costs, and what it would save.** After a `Bash` call with 1,500 characters of output or more, the hook adds about 90 ms on a quiet Mac, in shadow too; most of it is Python's start and Longhaul's import, and the filtering itself took 7–34 ms. Shorter output costs a Python start alone. `/longhaul:inspect` replays a chat's Bash output through both levels at no cost, and shows what the hook logged ([Usage report](Usage-Report)). On the author's two largest chats, `lossless` would cut 0.6% of the Bash output and `on` about 1%. After about a fifth of the outputs `on` would have cut, Claude's next three calls used a word only the cut lines held. So `on` stays off by default, and shadow counts a week of real use first.
+**What it costs, and what it would save.** After a `Bash` call with 1,500 characters of output or more, the hook adds about 90 ms on a quiet Mac, in shadow too; most of it is Python's start and Longhaul's import, and the filtering itself took 7–34 ms. Shorter output costs a Python start alone. `/longhaul:inspect` replays a chat's Bash output through both levels at no cost, and shows what the hook logged ([Usage report](Usage-Report)). On the author's two largest chats, `lossless` would cut 0.6% of the Bash output and `on` about 1%. After about a fifth of the outputs `on` would have cut, Claude's next three calls used a word only the cut lines held. So `on` stays off by default, and shadow counted a week of real use first.
+
+**The shadow week, and off by default** (since 0.3.8). The week ran from 2026-10-27 to 11-06, over 37,112 Bash outputs (93M characters) in every project. `lossless` would have cut 0.35% and `on` 1.24%; the 4 KB threshold was met 93 times, each by the head-and-tail cap. After 12.8% of `on`'s cuts, Claude's next calls used a word only the cut lines held, over the 10% the plan allowed. That saving is not worth a hook that loads Longhaul after 4 in 10 Bash calls, so the filter is off by default: the hook's prelude exits before loading Longhaul unless `LONGHAUL_FILTERS` names `shadow`, `lossless` or `on`.
 
 ## In Codex
 
@@ -74,4 +76,4 @@ Since 0.3.2 the guard and the output filter run in OpenAI's Codex too, through C
 
 `head`, `tail` and `sed` print a part, so they are never flagged. Warn, block and off work as on Claude Code. Each read it flags is a log line, and, since Codex runs no display, the main chat's flags come to you as Codex warnings ("Longhaul: told Codex README.md is 51 KB; reading only the part it needs keeps the context small."). In Codex the guard counts no searches and sends no search nudge, and gives no advice on a sub-agent's long wait: that is about Claude's prompt cache, and a Codex shell call has no timeout or background flag. A relative path needs the hook's folder: Codex can run a command in another folder, and its hook input does not say which.
 
-**The output filter** runs in shadow in Codex whatever `LONGHAUL_FILTERS` says, `off` aside: after a shell command with 1,500 characters of output or more, it logs what `lossless` and `on` would cut and changes nothing. `inspect --agent codex` shows its log.
+**The output filter** runs in shadow in Codex whenever `LONGHAUL_FILTERS` names a mode (off by default since 0.3.8): after a shell command with 1,500 characters of output or more, it logs what `lossless` and `on` would cut and changes nothing. `inspect --agent codex` shows its log.

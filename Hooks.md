@@ -35,7 +35,7 @@ Without `python3` on PATH the hooks cannot start; Claude Code then shows its own
   - `LONGHAUL_SUBAGENT_AT=off`: no subagent reminder;
   - `LONGHAUL_CHECKPOINT_CARRY_HOURS=off`: no carry after `/clear`;
   - `LONGHAUL_UPDATE_CHECK=off`: no daily release check;
-  - `LONGHAUL_FILTERS=off`: no output filter; `shadow` is the default, and `lossless` and `on` let it change an output ([The output filter](Context-Guard#the-output-filter));
+  - `LONGHAUL_FILTERS`: off by default since 0.3.8; `shadow` measures, and `lossless` and `on` let it change an output ([The output filter](Context-Guard#the-output-filter));
   - `longhaul models off`, in a terminal: no guide and no pick lowered.
   `longhaul doctor` shows the switches in force for the two reminders, auto-compact, the guard, Auto Model and the index; `longhaul update` shows the release check's.
 - **The checkpoint hook**, **the account check**, **the stops' two**, **SessionEnd's** and **PreCompact's** have no switch of their own. Disabling the plugin turns all fourteen hooks and the module off together: `/plugin`, the Installed tab, select Longhaul, Disable plugin; or `claude plugin disable longhaul@longhaul` in a shell; it applies at `/reload-plugins` or the next session.
@@ -57,7 +57,7 @@ Codex reads `hooks/codex-hooks.json`, which `.codex-plugin/plugin.json` names; i
 |---|---|
 | `PreToolUse` on `Bash` | `longhaul guard`: the guard on the shell's reads, a whole `cat` or `nl` of a big file and a file read again unchanged; its notes come back as Codex warnings. It carries the context reminder and the sub-agent reminder, whatever `LONGHAUL_GUARD` is. It counts no searches. "Checking this call (longhaul guard)". |
 | `PreToolUse` on `spawn_agent` | `longhaul models-hook`: [Auto Model](Auto-Model#in-codex)'s log line, the sub-agent's type, model, effort and whether it forks; it never changes the call. "Noting this sub-agent's model (longhaul auto model)". |
-| `PostToolUse` on `Bash` | `longhaul filter`, in shadow whatever `LONGHAUL_FILTERS` says but `off`: it logs what `lossless` and `on` would cut to `~/.longhaul/filters/codex-<id>.jsonl`, and changes nothing. "Measuring this output (longhaul filter, in shadow)". |
+| `PostToolUse` on `Bash` | `longhaul filter`, in shadow whenever `LONGHAUL_FILTERS` names a mode (off by default since 0.3.8): it logs what `lossless` and `on` would cut to `~/.longhaul/filters/codex-<id>.jsonl`, and changes nothing. "Measuring this output (longhaul filter, in shadow)". |
 | `SessionStart` on `compact` and `clear` | `longhaul guard`: forgets the chat's reads, and at a compaction the reminder's multiple said. "Forgetting this chat's reads (longhaul guard)". |
 | `SessionStart` on `startup` | `longhaul guard`: the CodeGraph note, by its command line, and the code-index build, never in a `codex exec` run. No first-chat line and no release line. "Looking for a code index (longhaul guard)". |
 | `SessionStart` on `compact`, `clear` and `resume` | `longhaul checkpoint`: puts the chat's checkpoint back, or after a clear carries one over; its `additionalContextLimit` is 4,000 tokens. No Auto Model guide. "Looking for a checkpoint (longhaul checkpoint)". |
