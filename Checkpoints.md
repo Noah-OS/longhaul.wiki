@@ -31,7 +31,7 @@ It reaches the model on your prompts (a `UserPromptSubmit` hook) and during unat
 
 ### The check line
 
-Each prompt's reminder hook logs one line in `~/.longhaul/longhaul.log`, whatever it decides, so a reminder that did not come says why:
+Each prompt's reminder hook logs one line in `~/.longhaul/longhaul.log`, so a reminder that did not come says why. Since 0.3.7 the line for a context still below the threshold is written only with `LONGHAUL_LOG=debug`; every other outcome is always written:
 
 ```text
 reminder check: <session> context=<n> threshold=<n> told=<n> <code>
@@ -120,7 +120,11 @@ The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and 
 }
 ```
 
-The save refuses a field over its cap (1,000 characters per text, 20 entries per list, 16,000 bytes in all) or anything shaped like a credential, and names the field.
+The caps are 1,000 characters per text, 20 entries per list and 16,000 bytes in all. Since 0.3.7:
+
+- **A little over is saved.** A text up to 10% over its cap is cut at a word and ends in "…", and a total up to 10% over is saved; the save's line names what was cut.
+- **Further over is refused.** The refusal names every field over its cap, with its size. The state file is kept, so the model edits that field and saves again rather than writing the whole checkpoint anew. Before 0.3.7 it was deleted at each refusal, which happened 40 times in two weeks.
+- **A value shaped like a credential is refused,** and that file is still removed.
 
 **The schema's version.** A checkpoint that uses any of the four lists added in 0.3.0 (`owner_said`, `facts`, `tried_failed`, `working_set`) is saved as `schema_version` 2; one with only the first eight keys is saved as `schema_version` 1, as before. A Longhaul before 0.3.0, such as another account's older copy, does not put a version 2 checkpoint back, and logs why. Up to 0.2.9 the cap was 8,000 bytes. Only the main conversation saves one; a subagent reports its state to its caller instead. The skill has the model write the state with the Write tool to a file under `~/.longhaul/checkpoints/`, which the skill may do without a permission prompt, and the save removes that file once it has read it. In a print-mode run (`claude -p`) the Write tool is denied, so no checkpoint is saved there.
 

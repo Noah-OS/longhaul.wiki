@@ -73,7 +73,7 @@ An account with the list is used only in those repositories and the ones inside 
 
 Adding a folder to that account shares the folder with the `/` accounts, while `/` stays on their lists. Taking `/` off their lists gives the folders back to the accounts with no list.
 
-`longhaul status` shows each restricted account's list. The repository is the folder Longhaul runs in, taken up to the nearest folder with a `.git`. The log names the account and the repository, never an email it did not name before.
+`longhaul status` shows each restricted account's list; an account whose list holds `/` is shown as "everywhere (its folders include /)" since 0.3.7. `longhaul remove NAME` also clears the account's recorded limit and its sign-in failure, and keeps the usage ledger and its folder. The repository is the folder Longhaul runs in, taken up to the nearest folder with a `.git`. The log names the account and the repository, never an email it did not name before.
 
 **When a kept folder's accounts are all at their limit**, `longhaul` in a terminal, in `ask`, asks before it waits for their reset whether to run the conversation on another account:
 
@@ -144,6 +144,14 @@ A button runs `longhaul answer CHAT QID CHOICE`, which writes the answer beside 
   - in auto, it moves to an allowed account the next time it is idle, with no carry-on message;
   - in ask or never, it stays and says so once, and closing and reopening the chat moves it.
 - **`longhaul remove NAME`** names the chats still running on that account and says which of these happens.
+
+**A turn stopped by an API server error is carried on once** (since 0.3.7). When the main thread's turn ends on a `server_error`, after Claude Code's own retries, the panel waits a minute. If nothing else happened in the chat meanwhile, it sends one message: "The last turn stopped on an API server error. Carry on where you left off." Nothing else means you typed nothing, Claude did not reply, and no question, carry-on or move is under way.
+
+- If the retried turn stops the same way, it says so once and sends nothing more until a turn ends normally.
+- `longhaul pipe` never retries.
+- In a terminal chat, or with `LONGHAUL_API_RETRY=off`, the StopFailure hook says it in one notification instead: "This turn stopped on an API server error; prompt again to carry on."
+
+**A rate limit that never stops the turn** no longer holds your next message (since 0.3.7). The panel holds your lines for up to 20 seconds after a rejected `rate_limit_event`, to see whether a limit stop follows. It no longer holds while the account is already at its limit or a question or carry-on is open, and it lets them go as soon as Claude replies or the turn ends with no limit stop.
 
 **The status entry** ends with `question: /accounts` while a question waits, and `carries on at 14:01 on Pro` while a carry-on waits, before `update 0.3.4` when a newer Longhaul is out.
 
