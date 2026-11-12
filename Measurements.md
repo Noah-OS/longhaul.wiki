@@ -8,7 +8,8 @@ Where a row gives a p-value, it is the chance of a difference this large if the 
 
 | Feature | Question | Sample | Result | Verdict |
 |---|---|---|---|---|
-| The checkpoint | Does Claude recall more of the work after a compaction? | 8 compactions near 400k, 4 projects, 12 questions each | 72% of tested facts recalled with it, 66% without: +5.9 points (95% interval +2.2 to +9.7, p = 0.007) | **Helps**, on recall |
+| The checkpoint | Does Claude recall more of the work after a compaction? | 8 compactions near 400k, 4 projects, 12 questions each | 72% of tested facts recalled with it, 66% without: +5.9 points (95% interval +2.2 to +9.7, p = 0.007). A second run on the same cases with new questions: +2.8 (−0.6 to +6.3) | **Helps a little**, on recall: 3 to 6 points |
+| The checkpoint, on top of compact instructions | Does it add to a summary written under a `# Compact instructions` block? | The same 8 cases, an offline stand-in for `/compact` | −0.3 points (−3.7 to +3.1) | **Not shown to add.** The test was weak (below) |
 | The wait advice for subagents | Do subagents rebuild their cache less often? | One week before (35,543 requests) against one week after (20,292), one project | Cache rebuild writes about halved per unit of work; input-side cost per turn 12.8% lower | **Helps**, before and after, no control |
 | The read guard, block mode | Does denying whole-file reads save tokens? | Two repeatable tasks, five runs per mode | Nothing saved on one; 3.5 times the baseline's prompt tokens on the other | **Costs more.** `warn` is the default |
 | The output filter | Does cutting Bash output save much? | A shadow week, 37,112 Bash outputs | It would cut 0.35% (`lossless`) to 1.24% (`on`) | **No effect worth its cost.** Off by default since 0.3.8 |
@@ -33,9 +34,28 @@ What it does not show:
 - It is one person's work, in 4 projects.
 - Older facts mostly do not survive either way: of facts from 2 to 3 compactions back, 28% were recalled with the checkpoint and 25% without. A checkpoint is not a memory of everything.
 - It does not show that Longhaul's compaction beats Claude Code's own. Claude Code's own compaction, near 968,000 tokens, kept 66% (50 to 81) in different chats on different days; no difference between those rows is significant.
-- It has not yet been compared with a careful hand-written instruction to `/compact`. That test is planned (below).
 
 The run cost $12.06 at API prices, over 112 calls.
+
+### The second run, and the control (2026-11-12)
+
+The same 8 compactions were extracted again and new questions written by the same prompts. The plan and its rule were written before any call was made. Four memories per case: the compaction's own summary with and without the checkpoint, and a summary written under compact instructions with and without the checkpoint.
+
+| Memory | Recalled | 95% interval |
+|---|---|---|
+| The compaction's own summary | 64.0% | 55.4 to 72.6 |
+| The same, with the checkpoint | 66.8% | 56.9 to 76.7 |
+| A summary written under compact instructions | 91.5% | 85.1 to 98.0 |
+| The same, with the checkpoint | 91.2% | 86.0 to 96.5 |
+
+- **The checkpoint's gain was smaller this time:** +2.8 points (−0.6 to +6.3), higher in 5 cases, equal in 2, lower in 1. The interval includes zero. With the first run's +5.9, the honest reading is a small gain in recall, somewhere between 3 and 6 points.
+- **On top of compact instructions the checkpoint added nothing measurable:** −0.3 points (−3.7 to +3.1). By the rule written in advance, the checkpoint is not shown to add to a summary written under compact instructions.
+- **This control was weak, and the 91% is not a result about compact instructions.** The instructed summary was not a real `/compact`. It was written offline, by one model call, from the same digest of the conversation that the questions were written from, older part included. It recalled 89% of the older facts, where a real compaction recalled 21%, because a real compaction no longer holds those lines. So the instructed memories sat near the ceiling, with little room for anything to add to them. Do not read the table as "compact instructions keep 27 points more".
+- A test that answers the question needs the real `/compact`, with instructions, on a whole live context. That has not run.
+
+Graders gave the same mark on 733 of 752 items (97.5%). No hand spot check this time. The run cost $23.13 at API prices, over 217 calls.
+
+What you can do today at no cost: paste the two lines `longhaul doctor` prints into your `CLAUDE.md`, so that a compaction is asked to keep the goal, the next action, the decisions, the files changed and how to verify.
 
 ### The wait advice for subagents
 
@@ -60,7 +80,7 @@ One result that is not a Longhaul feature: a saved lesson in a memory tool stopp
 
 ## What is not known yet
 
-- **The checkpoint against a hand-written `/compact` instruction.** Planned: the same test with a third arm. Until it runs, the claim is only "more than with no checkpoint".
+- **The checkpoint against the real `/compact` with instructions.** The offline control above could not settle it. The claim stays "a little more than with no checkpoint".
 - **The context size after auto-compact.** In one chat the mean context per request went from about 409,000 to 163,000 tokens. One chat, no control.
 - **Checkpoint 2 against the first checkpoint:** 3 cases, not significant.
 - **Auto Model:** a trial was started and stopped; no result.
@@ -164,7 +184,8 @@ A change counts only if it lowers avoidable usage without lowering the quality o
 | The output filter, replayed on the author's two largest chats | **Done.** `lossless` would cut 0.6% of the Bash output and `on` about 1%; after about a fifth of `on`'s cuts, Claude's next three calls used a word only the cut lines held. `on` stays off. |
 | A week of real use, counted by `inspect` | **Done.** Subagent cache rebuilds were 18.4% of the week's input-side cost; the output filter went off by default (above). |
 | The checkpoint against none, on 8 real compactions | **Done.** +5.9 points of facts recalled (above). |
-| The checkpoint against a hand-written `/compact` instruction | **Planned.** |
+| The checkpoint on top of compact instructions, offline | **Done.** Not shown to add; a weak test (above). |
+| The same against the real `/compact` with instructions | **Not run.** |
 | The checkpoint habit (the reminder, auto-compact, the subagent reminder) against none: a checkpoint trial | **Built; waits.** |
 | Auto Model's guide and cap against neither: a models trial | **Started and stopped.** No result. |
 | The Advisor against runs without it | **Built; waits.** |
