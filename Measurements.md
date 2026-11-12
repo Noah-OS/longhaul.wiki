@@ -75,6 +75,14 @@ One result that is not a Longhaul feature: a saved lesson in a memory tool stopp
 - What it writes, and where: [Privacy and security](Privacy-and-Security) lists each file.
 - One network call: the daily check for a newer release.
 
+## Run it yourself
+
+The scripts behind these numbers are public: [longhaul-measurements](https://github.com/Noah-OS/longhaul-measurements).
+
+- They read your own Claude Code transcripts, on your machine. Nothing is sent anywhere except the `claude -p` calls the memory test makes, which cost money (the 400k run: $12.06 at API prices).
+- Their outputs hold text from your transcripts. Keep them private.
+- The author's project names, chat ids, hand labels and data are not in it, so a rerun measures your sessions, not these.
+
 ## The guard: two controlled runs
 
 Longhaul claims no saving it has not measured. The guard's block mode is being measured against warn mode and off, so far on two repeatable tasks under one loop and one rule.
