@@ -39,7 +39,7 @@ Here, in ~/work/client: work may be used.
 
 Each account's line gives its plan, its sign-in ("signed in", "NOT signed in", "signed in as someone else", "sign-in failed" or "could not check"), its limit or its week's use, and where it may be used. Enter opens a line's page:
 
-- **An account's page:** its plan and sign-in, its 5-hour and week use with their resets, its limit, a failed sign-in, where it may be used, its email, masked (`y•••@example.com`), and its folder. **Sign in again** runs `longhaul setup NAME --relogin`; it is **Sign in** (`setup NAME`) for an account that is not signed in or is signed in as someone else, and `setup NAME --relogin` again after a failed sign-in. **Remove** asks first ("Remove work from Longhaul's list? Its folder and sign-in stay.") and runs `remove NAME`. Below them, since 0.3.6, **Folders**: "anywhere", or each folder the account is kept to, with a **Remove** button; an **Add a folder** field (starting with `/` or `~/`) and its **Add folder** button; and **Anywhere**, which drops the list. They run `folders NAME --remove PATH`, `--add PATH` and `--anywhere` ([below](#restricting-an-account-to-repositories-and-reserved-folders)). When other accounts keep every folder, the page says so in a warning and the account's line says "used nowhere". Below Folders, since 0.3.8, whether it is a **fallback** ("Fallback: used only when no other account allowed here has room", or "Normal account") and the button that turns it the other way, **Use as fallback** or **Use as a normal account** (`fallback NAME on`, `off`; [below](#a-fallback-account)); a fallback's line says "fallback".
+- **An account's page:** its plan and sign-in, its 5-hour and week use with their resets, its limit, a failed sign-in, where it may be used, its email, masked (`y•••@example.com`), and its folder. **Sign in again** runs `longhaul setup NAME --relogin`; it is **Sign in** (`setup NAME`) for an account that is not signed in or is signed in as someone else, and `setup NAME --relogin` again after a failed sign-in. **Remove** asks first ("Remove work from Longhaul's list? Its folder and sign-in stay.") and runs `remove NAME`. Below them, since 0.3.6, **Folders**: "anywhere", or each folder the account is kept to, with a **Remove** button; an **Add a folder** field (starting with `/` or `~/`) and its **Add folder** button; and **Anywhere**, which drops the list. They run `folders NAME --remove PATH`, `--add PATH` and `--anywhere` ([below](#restricting-an-account-to-repositories-and-reserved-folders)). When other accounts keep every folder, the page says so in a warning and the account's line says "used nowhere". Below Folders, since 0.3.8, whether it is a **fallback** ("Fallback: used only when no other account allowed here has room", or "Normal account") and the button that turns it the other way, **Use as fallback** or **Use as a normal account** (`fallback NAME on`, `off`; [below](#a-fallback-account)); a fallback's line says "fallback". Since 0.3.9 the page has three more buttons: **Use for this chat** (`use NAME --chat ID`), shown when this chat can run on that account; **Forget its limit** (`clear NAME`), shown while a limit is recorded for it; and, under Remove, **Remove and delete its folder**, which asks a second time and then runs `remove NAME --delete-folder --yes`.
 - **+ Add account:** the name, the email and, if you want, the folders it may be used in ("only in", split by commas, each starting with `/` or `~/`), checked in the pane before it runs `add NAME EMAIL --repo PATH...`.
 - **Settings:** switching at a limit, `ask`, `auto` or `never` (`switch MODE`, saved as `longhaul switch` saves it), with a line when the VS Code panel uses another mode, set by `"switch"` in `~/.longhaul/vscode.json`; the VS Code panel on Longhaul's accounts, **Turn on** or **Turn off** (`vscode on --yes`, `vscode off`; then reload VS Code); and **Forget recorded limits** (`clear`).
 
@@ -57,6 +57,7 @@ Since 0.3.6, **`longhaul folders NAME`** says where an account may be used and c
 - `--add PATH` adds a folder (repeat it). The path is kept as written, `~` included; it must be absolute, and one that does not exist yet is kept with a note.
 - `--remove PATH` takes one off, matched by real path.
 - `--anywhere` drops the list.
+- `--prefer PATH` (since 0.3.9) makes the account the first choice in that folder, and `--no-prefer PATH` takes it off ([below](#choosing-the-account-yourself)).
 
 Taking the last folder off has the same effect as `--anywhere`. An unknown account, a relative path or a `--remove` that matches nothing writes nothing (exit 2). `/accounts` does the same with buttons on each account's page. Since 0.3.8 `/longhaul:manage` runs it too, each change after your yes in the chat.
 
@@ -82,6 +83,36 @@ longhaul The account kept for ~/work/client (work) is at its limit. Run this con
 ```
 
 It offers only an account allowed anywhere, never one kept for other repositories, that is not at its limit and is signed in as its email. On `y` it runs the conversation there, and allows that chat on that account in that folder for 30 days, as `longhaul allow` does (below), so its prompts go through. On `n`, Enter, or no answer by the reset, it waits, and nothing moves. `auto` never runs a kept folder's chat elsewhere, and `never` asks nothing: both wait for the reset.
+
+### Choosing the account yourself
+
+Since 0.3.9 you can say which account a chat runs on, and which account a folder takes first.
+
+- **`longhaul use NAME`**, run from inside a chat, runs that chat on NAME; `--chat ID` names another chat, and is needed from a plain terminal. A VS Code panel chat moves the next time Claude is idle in it; any other chat starts there when it is next opened. In `/accounts`, the button is **Use for this chat**.
+- It refuses, with nothing changed, an account that is not allowed in the chat's folder, is at its recorded limit, or is not signed in as expected.
+- It is no lock. At a usage limit the switching mode decides, as for any chat.
+- **`longhaul folders NAME --prefer PATH`** makes NAME the first choice for a new chat in PATH or a folder inside it, and for a chat there that moves at a limit, while NAME has room. `--no-prefer PATH` takes it off. `longhaul status` and `longhaul folders NAME` show it.
+
+`/longhaul:manage` runs both, each after your yes in the chat.
+
+### A limit that is over
+
+Longhaul records a limit with the reset time Claude Code gave, and waits for that time. An account can be reset before it. Since 0.3.9:
+
+- **`longhaul clear NAME`** forgets one account's recorded limit, and `longhaul clear` forgets them all and says which, and until when each had been recorded. In `/accounts`: **Forget its limit** on the account's page.
+- **The chats waiting for it carry on** within a few seconds, in the panel and in a terminal: on the chat's own account in every mode, and to another account as the switching mode says, so `ask` still asks first.
+- **A reply on the account after the limit forgets the record**, and so does a sign-in started in a chat on an account with no email on Longhaul's list.
+- A limit reset early that no chat has replied on since is still not noticed by itself. `longhaul status` names the command under a limited account.
+
+### Removing an account with its folder
+
+`longhaul remove NAME` takes the account off the list and keeps its folder and sign-in. Since 0.3.9, **`longhaul remove NAME --delete-folder`** deletes the folder too, with the sign-in and any chat history kept in it, for good.
+
+- It says what goes and asks first; `--yes` answers the question.
+- It changes nothing when the folder is `~/.claude`, is used by another account, is a link, is outside your home folder, or a chat still runs on it, and says why.
+- In `/accounts`: **Remove and delete its folder**, which asks a second time. A chat's `/longhaul:manage` does not run it: a deletion that cannot be undone is yours to make.
+- Longhaul does not sign the account out. On a Mac the sign-in Claude Code keeps in the Keychain may remain.
+- `longhaul doctor` names the `~/.claude-*` folders no account uses, with their sizes.
 
 ### A fallback account
 
