@@ -13,15 +13,21 @@ Where each part of the plan stands. Dates and version numbers are not promised.
 | Accounts | Reserved folders, the wrong-account stop, `longhaul vscode`, one window per conversation; asking first; the accounts screen; carrying on at a reset | **Done** in 0.2.1 to 0.2.6; `longhaul allow`, `longhaul switch` and the terminal's question in a kept folder in 0.3.2; `/accounts`, the VS Code panel's question at a limit (in a pane, in place of the card first planned), the carry-on at the first reset and the failed sign-in's mark in 0.3.3 |
 | Codex | The checkpoint, the reminders, the guard, the filter in shadow, Auto Model's log, `inspect --agent codex`, `usage`, the doctor's Codex line ([Codex](Codex)) | **Built** in 0.3.2 (the Codex plan's Phases 1 to 4); accounts in Codex, the Advisor there and a Codex model ladder come later |
 | Advisor | A stronger model's review at four decision points | **Built** in 0.2.0, off; its benchmark waits |
-| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.3 released** |
+| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.9 released** |
 | Later | Splitting the code into a package; a full security audit | **Planned** |
 
 ## Releases
 
-**The latest is 0.3.3.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
+**The latest is 0.3.9.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
 
 | Version | What it holds |
 |---|---|
+| [**0.3.9**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.9)<br><sub>2026-11-12</sub> | You choose the account a chat runs on (`longhaul use NAME`, or a folder's preferred account). A recorded limit that is over is forgotten and the chats waiting for it carry on; `longhaul clear NAME`. An account can be removed with its folder. |
+| [**0.3.8**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.8)<br><sub>2026-11-06</sub> | An account can be a fallback, used only when no other account has room. `/longhaul:manage` can change where an account may be used. The output filter is off by default. |
+| [**0.3.7**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.7)<br><sub>2026-11-06</sub> | A turn stopped by an API server error is carried on once in the VS Code panel. Short ids for `longhaul -r`, a calmer log, and no 20 s hold for a rate limit that never stops the turn. |
+| [**0.3.6**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.6)<br><sub>2026-11-05</sub> | Where an account may be used can be changed, in `/accounts` and with `longhaul folders`. Running chats see account and setting changes. Trail-Code's map is no longer built by default. |
+| [**0.3.5**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.5)<br><sub>2026-11-02</sub> | `longhaul doctor` names Trail-Code's hooks left with no map. |
+| [**0.3.4**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.4)<br><sub>2026-11-01</sub> | In `ask`, a chat reopened on an account at its limit asks first, in the terminal and in the VS Code panel. |
 | [**0.3.3**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.3)<br><sub>2026-11-01</sub> | `/accounts`, a screen for the accounts with buttons, as `/mcp` has for its servers. The VS Code panel asks at a usage limit, in that screen, and a chat carries on by itself at the first reset after a yes, or in `auto`; the terminal's `ask` offers the first reset too. `longhaul status --json` and `longhaul answer`. The status line says `update` and the version when a newer Longhaul is out. A failed sign-in marks its account. |
 | [**0.3.2**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.2)<br><sub>2026-10-30</sub> | Longhaul in Codex: the checkpoint, the reminder, the guard, the filter in shadow, Auto Model's log and `inspect --agent codex`. Setup from a chat (`/longhaul:manage`), `longhaul switch` and `longhaul allow`; the hook budget; a chat open twice no longer misleads the VS Code panel. |
 | [**0.3.1**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.1)<br><sub>2026-10-27</sub> | Two small fixes: `longhaul setup` names `longhaul statusline install`, and the README gives the VS Code panel's install. |

@@ -1,9 +1,86 @@
-## Measured
+## How to read this page
+
+Everything here was measured on one person's work, the author's, unless a row says otherwise. The author built Longhaul and has an interest in it, so each result gives its sample and what it does not show. A result that showed no gain, or a cost, is reported with the same weight as a gain.
+
+Where a row gives a p-value, it is the chance of a difference this large if the feature did nothing. A 95% interval is the range the true figure most likely lies in. With samples this small, only large effects can be seen at all.
+
+## The scoreboard
+
+| Feature | Question | Sample | Result | Verdict |
+|---|---|---|---|---|
+| The checkpoint | Does Claude recall more of the work after a compaction? | 8 compactions near 400k, 4 projects, 12 questions each | 72% of tested facts recalled with it, 66% without: +5.9 points (95% interval +2.2 to +9.7, p = 0.007) | **Helps**, on recall |
+| The wait advice for subagents | Do subagents rebuild their cache less often? | One week before (35,543 requests) against one week after (20,292), one project | Cache rebuild writes about halved per unit of work; input-side cost per turn 12.8% lower | **Helps**, before and after, no control |
+| The read guard, block mode | Does denying whole-file reads save tokens? | Two repeatable tasks, five runs per mode | Nothing saved on one; 3.5 times the baseline's prompt tokens on the other | **Costs more.** `warn` is the default |
+| The output filter | Does cutting Bash output save much? | A shadow week, 37,112 Bash outputs | It would cut 0.35% (`lossless`) to 1.24% (`on`) | **No effect worth its cost.** Off by default since 0.3.8 |
+| The code index (CodeGraph) | Does an index lower tokens or cost? | 5 runs per arm, one project | Same answers, half the searches, no fewer tokens carried, no lower cost | **No saving shown** |
+| The whole of Longhaul | Does the author correct Claude less often? | The author's own messages, labelled by hand | 2.1 corrections per 100 messages against 5.2, p = 0.15 | **No effect shown** |
+
+## What helped
+
+### The checkpoint, after a compaction
+
+Before a compaction Longhaul has Claude write down where it is, and gives that back afterwards. The test asks whether Claude then recalls more of the work.
+
+- **The cases.** 8 compactions of real chats, each near 400,000 tokens, in 4 projects, from 2026-10-27 to 2026-11-01. They were chosen by a rule, not by hand: Longhaul's own compactions between 350,000 and 450,000 tokens with a checkpoint handed back, at most 2 per chat, one per day where possible.
+- **The questions.** For each case a model wrote 12 questions about facts from the chat before the compaction: what was said, what a tool showed, facts from 2 to 3 compactions back, and the next step. A second pass checked each question, fixed 6 and dropped 2.
+- **The answers.** Claude answered from the compacted context alone, with no tools, once with the checkpoint in it and once with the checkpoint taken out. Each was run twice.
+- **The grading.** Two model graders marked each answer. They gave the same mark on 371 of 376 items (98.7%). The author marked a blind 20% sample by hand and matched the graders on 69 of 73 items (94.5%).
+- **The result.** 72% recalled with the checkpoint (95% interval 62 to 82) and 66% without (59 to 74). Paired by case, the checkpoint added 5.9 points (+2.2 to +9.7, p = 0.007). It was higher in 7 of the 8 cases, equal in 1 and lower in none.
+
+What it does not show:
+
+- It measures recall, graded by a model. It does not measure whether the task after the compaction went better.
+- It is one person's work, in 4 projects.
+- Older facts mostly do not survive either way: of facts from 2 to 3 compactions back, 28% were recalled with the checkpoint and 25% without. A checkpoint is not a memory of everything.
+- It does not show that Longhaul's compaction beats Claude Code's own. Claude Code's own compaction, near 968,000 tokens, kept 66% (50 to 81) in different chats on different days; no difference between those rows is significant.
+- It has not yet been compared with a careful hand-written instruction to `/compact`. That test is planned (below).
+
+The run cost $12.06 at API prices, over 112 calls.
+
+### The wait advice for subagents
+
+In a week of the author's work, 18.4% of the input-side cost was subagents rebuilding their cache, and 11.2% came from tool calls that outlasted the five-minute cache. Since 0.3.0 Longhaul advises a subagent about a long wait.
+
+In the week after, against the week before, on the same project:
+
+- Cache rebuild writes fell by 72.5% in all, and by about half against the work done: 51.8% per turn, 53.6% per subagent run and 49.9% per 1,000 subagent requests.
+- The share of input-side cost from tool calls outlasting the cache went from 15.4% to 4.7%.
+- Input-side cost per turn fell by 12.8%.
+
+This is a before and after on one project, with no control: the work in the two weeks was not the same.
+
+## What did not
+
+- **The read guard's block mode** saved nothing on one task and cost 3.5 times the baseline's prompt tokens on another, where it denied reads the task needed. `warn`, which only advises, stays the default. The two runs are [below](#the-guard-two-controlled-runs).
+- **The output filter.** In a shadow week over 37,112 Bash outputs it would have cut 0.35% of the output in `lossless` and 1.24% in `on`. A replay of the same period found that after 12 of 94 of `on`'s cuts, Claude's next calls used a word only the cut lines held. It is off by default since 0.3.8.
+- **The code index.** On one question in one project, five runs with a CodeGraph index and five without: every run named all nine facts. The indexed runs made half the search calls (8 against 16) and read a third less. They carried no fewer prompt tokens (median 1.41M against 1.39M) and cost no less ($1.07 against $1.01). See [Code index](Code-Index).
+- **Quality as the author's corrections.** Corrections per 100 of the author's messages were 2.1 in the 400k period (382 messages) and 5.2 in the 200k period before it (96 messages), p = 0.15. Not significant, and the labelling changed between the two.
+
+One result that is not a Longhaul feature: a saved lesson in a memory tool stopped a repeated mistake (5 of 5 runs made it without, 0 of 5 with, p = 0.0079), and one line in `CLAUDE.md` did the same for about 22% less.
+
+## What is not known yet
+
+- **The checkpoint against a hand-written `/compact` instruction.** Planned: the same test with a third arm. Until it runs, the claim is only "more than with no checkpoint".
+- **The context size after auto-compact.** In one chat the mean context per request went from about 409,000 to 163,000 tokens. One chat, no control.
+- **Checkpoint 2 against the first checkpoint:** 3 cases, not significant.
+- **Auto Model:** a trial was started and stopped; no result.
+- **The Advisor:** a benchmark is built and has not run.
+- **Codex:** built in 0.3.2 and never tested in a real Codex chat.
+- **Account switching at a real limit:** tested against a fake Claude and in sandboxes; see [Account switching](Account-Switching).
+
+## What it costs you
+
+- The hooks add about 87 to 94 ms to every `Read` and `Bash` call, measured warm on one Mac.
+- The skills add about 509 tokens to every session; the Advisor's plugin about 291 more where it is installed.
+- What it writes, and where: [Privacy and security](Privacy-and-Security) lists each file.
+- One network call: the daily check for a newer release.
+
+## The guard: two controlled runs
 
 Longhaul claims no saving it has not measured. The guard's block mode is being measured against warn mode and off, so far on two repeatable tasks under one loop and one rule.
 
 > [!NOTE]
-> **So far, no saving shown.** On a task where the guard had nothing to catch, block mode saved nothing; on a task where it denied reads the task needed, it cost 3.5 times the baseline's prompt tokens and four times its requests. What either mode saves in real sessions is the next measurement (a week of real use counted by `inspect`); until that is in, `warn` stays the default and Longhaul recommends neither `warn` nor `block` over `off`.
+> **No saving shown for the guard.** On a task where the guard had nothing to catch, block mode saved nothing; on a task where it denied reads the task needed, it cost 3.5 times the baseline's prompt tokens and four times its requests. `warn` stays the default, and Longhaul recommends neither `warn` nor `block` over `off`.
 
 <details>
 <summary><b>The method</b>, written so that a stranger can run it again</summary>
@@ -75,10 +152,11 @@ A change counts only if it lowers avoidable usage without lowering the quality o
 | Configuration | State |
 |---|---|
 | The guard: off, warn and block, on two tasks | **Done.** No saving shown; a cost when whole files are wanted (above). |
-| A CodeGraph index, on one question | **Done once.** No saving shown, and a cost ([Code index](Code-Index)). |
+| A CodeGraph index, on one question in two projects | **Done twice.** No saving shown ([Code index](Code-Index)). |
 | The output filter, replayed on the author's two largest chats | **Done.** `lossless` would cut 0.6% of the Bash output and `on` about 1%; after about a fifth of `on`'s cuts, Claude's next three calls used a word only the cut lines held. `on` stays off. |
-| A week of real use, counted by `inspect` | **Next.** It decides the guard's default and the output filter's level. The guard's log lines now show each flag as it happens. |
+| A week of real use, counted by `inspect` | **Done.** Subagent cache rebuilds were 18.4% of the week's input-side cost; the output filter went off by default (above). |
+| The checkpoint against none, on 8 real compactions | **Done.** +5.9 points of facts recalled (above). |
+| The checkpoint against a hand-written `/compact` instruction | **Planned.** |
 | The checkpoint habit (the reminder, auto-compact, the subagent reminder) against none: a checkpoint trial | **Built; waits.** |
-| Auto Model's guide and cap against neither: a models trial | **Built.** Its result is not in. |
-| A code index on three task shapes: a single symbol, a dependency trace across files, a feature across modules | **Planned.** It decides whether `LONGHAUL_INDEX` stays on by default (on since 0.2.2). |
+| Auto Model's guide and cap against neither: a models trial | **Started and stopped.** No result. |
 | The Advisor against runs without it | **Built; waits.** |
