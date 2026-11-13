@@ -13,15 +13,16 @@ Where each part of the plan stands. Dates and version numbers are not promised.
 | Accounts | Reserved folders, the wrong-account stop, `longhaul vscode`, one window per conversation; asking first; the accounts screen; carrying on at a reset | **Done** in 0.2.1 to 0.2.6; `longhaul allow`, `longhaul switch` and the terminal's question in a kept folder in 0.3.2; `/accounts`, the VS Code panel's question at a limit (in a pane, in place of the card first planned), the carry-on at the first reset and the failed sign-in's mark in 0.3.3 |
 | Codex | The checkpoint, the reminders, the guard, the filter in shadow, Auto Model's log, `inspect --agent codex`, `usage`, the doctor's Codex line ([Codex](Codex)) | **Built** in 0.3.2 (the Codex plan's Phases 1 to 4); accounts in Codex, the Advisor there and a Codex model ladder come later |
 | Advisor | A stronger model's review at four decision points | **Built** in 0.2.0, off; its benchmark waits |
-| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.12 released** |
+| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.13 released** |
 | Later | Splitting the code into a package; a full security audit | **Planned** |
 
 ## Releases
 
-**The latest is 0.3.12.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
+**The latest is 0.3.13.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
 
 | Version | What it holds |
 |---|---|
+| [**0.3.13**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.13)<br><sub>2026-11-13</sub> | `longhaul repair`: a middle step between a stuck state and an uninstall. It lists what is stuck in Longhaul's own records and fixes each after a yes; `accounts.json` keeps a last good copy. The doctor names it when it would fix something. |
 | [**0.3.12**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.12)<br><sub>2026-11-13</sub> | A first run that shows what already works: the first chat's pop-up names what works and one thing to try; the doctor leads with what is to fix and groups its checks. The README starts with "Try it in a minute". |
 | [**0.3.11**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.11)<br><sub>2026-11-13</sub> | The doctor no longer suggests a Compact instructions block for CLAUDE.md: the live control found no gain from it. `/accounts` says only what is true when it cannot read the accounts. |
 | [**0.3.10**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.10)<br><sub>2026-11-13</sub> | Clearer words in `/accounts`: why an account cannot be used for this chat and what fixes it, a limit with when it was seen, "sign-in folder" for an account's own folder, a question before folder limits are removed. `longhaul clear` names the chats that carry on. Mac notifications are titled Longhaul. |
