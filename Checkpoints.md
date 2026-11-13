@@ -78,14 +78,9 @@ compaction: <session> trigger=auto by=claude-code checkpoint_age=5400
 
 ### Compact instructions
 
-When Claude Code compacts on its own, nothing saves a checkpoint first, and its summary keeps what it judges worth keeping. `longhaul doctor` (and `/longhaul:doctor`) ends with a block to paste into your CLAUDE.md, which a compaction reads, so that its summary keeps what a checkpoint keeps:
+Until 0.3.11 the doctor ended with a block to paste into your CLAUDE.md, asking a compaction to keep what a checkpoint keeps: "When compacting, keep: the goal; the next action; the decisions made and why; the files changed; how to verify the work (the commands and tests)."
 
-```text
-# Compact instructions
-When compacting, keep: the goal; the next action; the decisions made and why; the files changed; how to verify the work (the commands and tests).
-```
-
-The paste is yours: Longhaul never writes CLAUDE.md.
+The live control of 2026-11-12 gave that sentence to a real `/compact` on 8 compactions. Recall was 1.0 point lower than a plain `/compact` (−6.7 to +4.6): nothing shows it helps, so the doctor no longer suggests it ([Measurements](Measurements)). If you pasted it, nothing shows it harms either: keep it or take it out.
 
 ## Long subagent runs
 

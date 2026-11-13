@@ -73,8 +73,6 @@ Python 3.10 or later. The tests are under [Development](https://github.com/Noah-
 
 The last line counts the lines set up and names the first step, for example `9 of 11 set up. Next: ...`. The doctor reads other processes only for what a chat is, its folder and its `CLAUDE_CONFIG_DIR`, and names accounts, never their emails.
 
-After the checklist the doctor prints a `# Compact instructions` block to paste into your CLAUDE.md ([Checkpoints](Checkpoints#compact-instructions)). The paste is yours: Longhaul never writes CLAUDE.md.
-
 **The first chat after an install or an update** says how much is set up and points to the doctor, once per version, in the terminal and as a pop-up:
 
 ```text
