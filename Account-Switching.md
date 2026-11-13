@@ -99,7 +99,7 @@ Since 0.3.9 you can say which account a chat runs on, and which account a folder
 
 Longhaul records a limit with the reset time Claude Code gave, and waits for that time. An account can be reset before it. Since 0.3.9:
 
-- **`longhaul clear NAME`** forgets one account's recorded limit, and `longhaul clear` forgets them all and says which, and until when each had been recorded. In `/accounts`: **Forget its limit** on the account's page.
+- **`longhaul clear NAME`** forgets one account's recorded limit, and `longhaul clear` forgets them all and says which, and until when each had been recorded. In `/accounts`: **It has room: forget this limit** on the account's page (0.3.9: **Forget its limit**). Since 0.3.10 `clear` names the panel chats that carry on because of it, or says that none does, and the pane shows a limit with when it was seen: "limit until 14:00 (in 2 h), seen 11:52".
 - **The chats waiting for it carry on** within a few seconds, in the panel and in a terminal: on the chat's own account in every mode, and to another account as the switching mode says, so `ask` still asks first.
 - **A reply on the account after the limit forgets the record**, and so does a sign-in started in a chat on an account with no email on Longhaul's list.
 - A limit reset early that no chat has replied on since is still not noticed by itself. `longhaul status` names the command under a limited account.
@@ -110,7 +110,7 @@ Longhaul records a limit with the reset time Claude Code gave, and waits for tha
 
 - It says what goes and asks first; `--yes` answers the question.
 - It changes nothing when the folder is `~/.claude`, is used by another account, is a link, is outside your home folder, or a chat still runs on it, and says why.
-- In `/accounts`: **Remove and delete its folder**, which asks a second time. A chat's `/longhaul:manage` does not run it: a deletion that cannot be undone is yours to make.
+- In `/accounts`: **Remove and delete its sign-in folder…** (0.3.9: **Remove and delete its folder**), which asks a second time. A chat's `/longhaul:manage` does not run it: a deletion that cannot be undone is yours to make.
 - Longhaul does not sign the account out. On a Mac the sign-in Claude Code keeps in the Keychain may remain.
 - `longhaul doctor` names the `~/.claude-*` folders no account uses, with their sizes.
 
@@ -172,8 +172,8 @@ The panel then runs Claude alone: at a limit there is no question, no carry-on a
 
 **`ask`.** At the limit the wrapper writes the question to `~/.longhaul/questions/<chat>.json` and says it in a system notification too. Longhaul's hooks module looks for this chat's question every 3 seconds. For a new one it opens `/accounts` by itself, with a pop-up beside it, "Longhaul: Max hit its weekly limit. A question waits: type /accounts if it did not open." The question shows at the top of every page of `/accounts`, with two buttons:
 
-- "Max hit its weekly limit (resets Fri 02:00). Move this chat to Pro and carry on?", when another account allowed here has room. **Move and carry on** moves the chat to Pro now, with the carry-on message; **Wait for the reset** carries on on Max at its reset.
-- "Every account is at its limit. Pro resets first, at 14:00. Carry on there then?", when every account allowed here is at its limit. **Yes, carry on at 14:01** carries on on Pro a minute after its reset; **No, I'll come back** leaves the chat as it is, and nothing is scheduled. When this account resets first, it asks "Max resets at 14:00. Carry on then?"
+- "Max hit its weekly limit (resets Fri 02:00). Move this chat to Pro and carry on?", when another account allowed here has room. **Move and carry on** moves the chat to Pro now, with the carry-on message; **Wait, carry on at 02:01** (before 0.3.10: **Wait for the reset**) carries on on Max a minute after its reset.
+- "Every account is at its limit. Pro resets first, at 14:00. Carry on there then?", when every account allowed here is at its limit. **Yes, carry on at 14:01** carries on on Pro a minute after its reset; **No, leave this chat stopped** (before 0.3.10: **No, I'll come back**) leaves the chat as it is, and nothing is scheduled. When this account resets first, it asks "Max resets at 14:00. Carry on then?"
 
 A button runs `longhaul answer CHAT QID CHOICE`, which writes the answer beside the question, and the wrapper acts on it within a few seconds. That yes is the permission for that one move. No answer moves nothing, ever. While the question is open the chat stays on its account: a message you type then goes to Claude on that account, gets its limit error and stays in the conversation, so the account the answer leaves the chat on has it. A reply on the account after the limit (Claude Code's own wait carried on, or the limit passed) withdraws the question. One question at a time per chat, and none for a subagent's limit.
 
