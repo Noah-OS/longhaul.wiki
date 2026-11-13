@@ -69,17 +69,17 @@ Python 3.10 or later. The tests are under [Development](https://github.com/Noah-
 - **Code maps**: whether CodeGraph and Trail-Code are found on PATH and runnable. A program file that is there but not executable is ✘, with its `chmod +x` as the step. Since 0.3.5, Trail-Code's hooks left with no map are ✘ too: Trail-Code's init writes hooks in a project's `.claude/settings.json` that run `.trail/hook.cjs`, and with the `.trail/` folder gone they fail in every chat there. Doctor looks in the folder it runs in and in each project Longhaul ran Trail-Code in, and gives the command that builds the map again, or the hooks to remove.
 - **Features**: the switch in force for the context reminder, the subagent reminder, auto-compact, the guard, Auto Model and its cap, and the trial.
 - **Hooks**: how many hooks each event runs here, and from where: your settings, the project's, each enabled plugin; and the times Claude Code recorded for Longhaul's own in this folder's newest chat, against their 100 ms budget ([The hook budget](Hooks#the-hook-budget)).
-- **Codex**, when a Codex folder is on this machine: its chats, its version, and from its `config.toml` whether Longhaul runs there and its hooks are trusted ([The doctor's Codex line](Codex#the-doctors-codex-line)).
+- **Codex**: with no Codex folder, a line saying so (since 0.3.12); with one, its chats, its version, and from its `config.toml` whether Longhaul runs there and its hooks are trusted ([The doctor's Codex line](Codex#the-doctors-codex-line)).
 
-The last line counts the lines set up and names the first step, for example `9 of 11 set up. Next: ...`. The doctor reads other processes only for what a chat is, its folder and its `CLAUDE_CONFIG_DIR`, and names accounts, never their emails.
+Since 0.3.12 the first line says how many lines are to fix, for example `Longhaul 0.3.12 · nothing to fix`, and the checks are grouped: **To fix** (a core line that is not ✔, or an extra set up and broken), **Working now**, **Worth adding** (an extra not set up, drawn ⚠) and **Not for you right now** (one subscription, no VS Code, no Codex, code maps not built: a map saved no tokens in the [benchmark](Measurements)). The last line is the first step, `Next: ...`; a command to copy is on a line of its own. Before 0.3.12 the last line counted the lines set up (`9 of 11 set up. Next: ...`). The doctor reads other processes only for what a chat is, its folder and its `CLAUDE_CONFIG_DIR`, and names accounts, never their emails.
 
-**The first chat after an install or an update** says how much is set up and points to the doctor, once per version, in the terminal and as a pop-up:
+**The first chat after an install or an update** says what works now, one thing to try, and points to the doctor, once per version, in the terminal and as a pop-up:
 
 ```text
-Longhaul 0.3.2 is on: 7 of 8 quick checks pass. Type /longhaul:doctor for the full list and what's left.
+Longhaul 0.3.12 is on. Working now: checkpoints, auto-compact at 200k tokens and the read guard. Try it: /longhaul:checkpoint, then /clear. Extras: /longhaul:doctor.
 ```
 
-That count is of the quick checks alone: the ones that run no program, list no process and ask no network, so the hook stays fast. The doctor's own count has more lines.
+It names only what the quick checks found working (the ones that run no program, list no process and ask no network, so the hook stays fast); when one of them is to fix, "Extras" becomes "1 to fix: /longhaul:doctor". Before 0.3.12 it said "7 of 8 quick checks pass", which read as two failures when the misses were extras.
 
 ## Updates
 
