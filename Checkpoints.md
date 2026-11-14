@@ -4,7 +4,7 @@
 
 A checkpoint is not a copy of the conversation: it is the model's own summary of the state, at most 16,000 bytes, and only what it chose to save. The transcript stays where Claude Code keeps it.
 
-**What comes back.** Up to about 9,000 characters, in the order the next turn needs them most: the goal, the next action, your words, the facts, the decisions, what failed, the working set, then what is in progress, blocked, changed, done and how to verify (one without the new lists comes back in its old order when it fits). Whole entries only; when some do not fit, one line says how many of each list stayed in the file, and where, so the model reads them there rather than guess. A fact or a working-set entry that names a file changed since the save ends with `(changed since: <file>)`. (Claude Code passes a hook at most 10,000 characters of text; past that the model would get a file path instead.)
+**What comes back.** Up to about 9,000 characters, in the order the next turn needs them most: the goal, the next action, your words, the facts, the decisions, what failed, the working set, then what is in progress, blocked, changed, done and how to verify (one without the new lists comes back in its old order when it fits). Whole entries only; when some do not fit, one line says how many of each list stayed in the file, and where, so the model reads them there rather than guess. A fact or a working-set entry that names a file changed since the save ends with `(changed since: <file>)`. Last, before the files changed since, one line says your newest message comes first: when you say to carry on, Claude starts on the next action, and goes ahead on an open question that has a proposed answer, saying so (from 0.3.14; in a test, 1 run in 24 stopped on a checkpoint whose next action was to wait for you, after you had said to carry on: [Measurements](Measurements#the-checkpoint-on-the-work-after-2026-11-14)). (Claude Code passes a hook at most 10,000 characters of text; past that the model would get a file path instead.)
 
 **Nothing carried over is lost by accident.** The skill has the model start from the last checkpoint and keep each of your words and each fact that still holds, word for word. The save then counts the last checkpoint's `owner_said` and `facts` entries missing from the new one, and says so: "3 of the last checkpoint's 12 owner_said and facts entries are not in this one word for word: if any still holds, add it back and save again".
 
@@ -96,7 +96,7 @@ When a subagent's own context passes 150,000 tokens, Longhaul tells that subagen
 
 ## What a checkpoint holds
 
-The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and `next_action` are required texts; the other ten are lists of texts and may be empty. The skill asks for 5,000 to 9,000 characters, with exact ids, `file:line` locations and numbers.
+The model writes this object when `/longhaul:checkpoint` asks it to. `goal` and `next_action` are required texts; the other ten are lists of texts and may be empty. The skill asks for 5,000 to 9,000 characters, with exact ids, `file:line` locations and numbers. `next_action` is the work itself, never a wait: when you paused the work, that goes in `owner_said`, and an open question goes in `blocked` with the answer Claude would take (from 0.3.14).
 
 ```json
 {
