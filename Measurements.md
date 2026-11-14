@@ -10,6 +10,7 @@ Where a row gives a p-value, it is the chance of a difference this large if the 
 |---|---|---|---|---|
 | The checkpoint | Does Claude recall more of the work after a compaction? | 8 compactions near 400k, 4 projects, 12 questions each | 72% of tested facts recalled with it, 66% without: +5.9 points (95% interval +2.2 to +9.7, p = 0.007). Two more runs on the same cases with new questions: +2.8 (−0.6 to +6.3) and +2.6 (+0.3 to +4.9) | **Helps a little**, on recall: about 3 points |
 | The checkpoint, on top of `/compact` with instructions | Does it add when the compaction is told what to keep? | The same 8 cases, each compacted again for real | +2.7 points (−1.4 to +6.8) | **Not shown**: the same size as above, and its interval includes zero |
+| The checkpoint, on the work after | Does the next piece of work come out better? | 8 synthetic tasks, 3 runs per arm (48 runs) | Hidden tests passed in every run without it (24 of 24) and in 23 of 24 with it: −4.2 points (−14.0 to +5.7). With it, 17% more input tokens | **Not shown.** Claude Code's own memory had kept the plan in both arms |
 | Instructions to `/compact` | Does telling the compaction what to keep raise recall? | The same 8 real compactions, with and without | −1.0 points (−6.7 to +4.6) | **No effect shown** |
 | The wait advice for subagents | Do subagents rebuild their cache less often? | One week before (35,543 requests) against one week after (20,292), one project | Cache rebuild writes about halved per unit of work; input-side cost per turn 12.8% lower | **Helps**, before and after, no control |
 | The read guard, block mode | Does denying whole-file reads save tokens? | Two repeatable tasks, five runs per mode | Nothing saved on one; 3.5 times the baseline's prompt tokens on the other | **Costs more.** `warn` is the default |
@@ -31,7 +32,7 @@ Before a compaction Longhaul has Claude write down where it is, and gives that b
 
 What it does not show:
 
-- It measures recall, graded by a model. It does not measure whether the task after the compaction went better.
+- It measures recall, graded by a model. It does not measure whether the task after the compaction went better. That was tested on 2026-11-14: no gain shown ([below](#the-checkpoint-on-the-work-after-2026-11-14)).
 - It is one person's work, in 4 projects.
 - Older facts mostly do not survive either way: of facts from 2 to 3 compactions back, 28% were recalled with the checkpoint and 25% without. A checkpoint is not a memory of everything.
 - It does not show that Longhaul's compaction beats Claude Code's own. Claude Code's own compaction, near 968,000 tokens, kept 66% (50 to 81) in different chats on different days; no difference between those rows is significant.
@@ -95,11 +96,33 @@ This is a before and after on one project, with no control: the work in the two 
 - **The code index.** On one question in one project, five runs with a CodeGraph index and five without: every run named all nine facts. The indexed runs made half the search calls (8 against 16) and read a third less. They carried no fewer prompt tokens (median 1.41M against 1.39M) and cost no less ($1.07 against $1.01). See [Code index](Code-Index).
 - **Quality as the author's corrections.** Corrections per 100 of the author's messages were 2.1 in the 400k period (382 messages) and 5.2 in the 200k period before it (96 messages), p = 0.15. Not significant, and the labelling changed between the two.
 
+### The checkpoint, on the work after (2026-11-14)
+
+Recall is not the work. This test asks whether the work after a compaction comes out better with the checkpoint. The plan and its rule were written before anything ran.
+
+- **The tasks.** 8 small Python repositories with long docs, written by an agent that was not shown the checkpoint. Each has a scripted chat in two parts. The first part (10 to 12 messages) builds part of the work and states the facts the rest depends on: the plan, decisions with their reasons, and asides said once. The second part is one message after the compaction: "Carry on with what is left." Hidden tests, never in the repository during a run, check each of those facts.
+- **The arms.** From the same first part, forked at its end: a plain `/compact`, or Longhaul's checkpoint request, then `/compact`, then the checkpoint handed back in the words Longhaul's hook uses. The second part ran 3 times per arm. Opus throughout, Claude Code in print mode, hooks off.
+- **The rule.** The share of hidden tests passed, with minus without, averaged over the 3 runs, then paired over the 8 tasks. "Better" only if the 95% interval is above zero.
+
+| | Without the checkpoint | With it |
+|---|---|---|
+| Runs that passed every hidden test | 24 of 24 | 23 of 24 |
+| The plan / decisions / asides | 72 of 72 / 48 of 48 / 48 of 48 | 69 of 72 / 46 of 48 / 46 of 48 |
+| Input tokens per run (mean) | 814,099 | 948,877 |
+| File reads per run (mean) | 4.7 | 6.0 |
+| Turns per run (mean) | 22.9 | 24.7 |
+
+- **The result: not shown.** −4.2 points (−14.0 to +5.7). The checkpoint did not save re-reading either: 17% more input tokens (paired interval −26% to +59% of the plain mean) and 1.25 more reads per run (−0.18 to +2.68).
+- **The one miss** was a run that stopped after 6 turns, having written neither of the two modules left. Every one of the 8 checkpoints had set its next action to waiting for the user, or asking the open questions first, because the first part ended with the user pausing. No run without the checkpoint stopped. The reply was not kept, so this is the likely reason, not a proven one.
+- **Found after the run.** Claude Code's auto memory, on by default, saved the plan and the decisions in the project's memory folder in every task, and that folder is loaded into every new session. So both arms had them, and the arm without the checkpoint left no room to gain. What was compared is the checkpoint against Claude Code's compaction plus its own memory. Whether the checkpoint helps with that memory off was not tested.
+
+Limits: synthetic tasks built so that later work depends on earlier talk; contexts of 102,000 to 278,000 tokens at the fork, below the 400,000 of real compactions; one model; one harness. The run cost $101.66 at API prices, the pilot included.
+
 One result that is not a Longhaul feature: a saved lesson in a memory tool stopped a repeated mistake (5 of 5 runs made it without, 0 of 5 with, p = 0.0079), and one line in `CLAUDE.md` did the same for about 22% less.
 
 ## What is not known yet
 
-- **Whether 3 points of recall change the work after a compaction.** Every test here measures recall. None measures whether the task went better.
+- **Whether the checkpoint helps the work with Claude Code's memory off.** With it on, the default, it did not ([above](#the-checkpoint-on-the-work-after-2026-11-14)).
 - **The context size after auto-compact.** In one chat the mean context per request went from about 409,000 to 163,000 tokens. One chat, no control.
 - **Checkpoint 2 against the first checkpoint:** 3 cases, not significant.
 - **Auto Model:** a trial was started and stopped; no result.
@@ -205,6 +228,7 @@ A change counts only if it lowers avoidable usage without lowering the quality o
 | The checkpoint against none, on 8 real compactions | **Done.** +5.9 points of facts recalled (above). |
 | The checkpoint on top of compact instructions, offline | **Done.** Not shown to add; a weak test (above). |
 | The same against the real `/compact` with instructions | **Done.** +2.7 points, not shown at this size; the instructions themselves added nothing (above). |
+| The checkpoint against none, on the work after a compaction (8 synthetic tasks) | **Done.** Not shown; Claude Code's memory kept the plan in both arms (above). |
 | The checkpoint habit (the reminder, auto-compact, the subagent reminder) against none: a checkpoint trial | **Built; waits.** |
 | Auto Model's guide and cap against neither: a models trial | **Started and stopped.** No result. |
 | The Advisor against runs without it | **Built; waits.** |
