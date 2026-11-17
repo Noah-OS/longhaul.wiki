@@ -30,10 +30,10 @@ Guard [longhaul guard, counted: calls it warned about or blocked]
   whole read of a big file: 1 (51,108 bytes)
 ```
 
-And the status line, as `longhaul statusline` prints it for a sample reading (the account in bold, each figure green under 70%, yellow from 70% and red from 90%):
+And the status line, as `longhaul statusline` prints it for a sample reading. Since 0.3.16 it is the same line as the VS Code panel's status entry: the account first, at most one event, the 5-hour and week use (a reset time only from 70%, or at a limit), the context size, and `update` last. Words carry the state, never colour alone:
 
 ```text
-main · 5h 42% (resets 15:43) · week 17% (resets Tue 04:50)
+work · 5h 91% (14:00) · wk 17% · ctx 88k
 ```
 
 A time today shows the hour, one within six days its weekday too, and one further away its date, such as `24 Nov 06:29`. Before 0.3.2 such a time showed a weekday that could be any week's. A time that cannot be shown is `?`.
@@ -80,13 +80,13 @@ Numbers, model names, tool names and file paths only: never a message, the reaso
 
 VS Code's Claude panel shows no status line and no hook message, so until 0.2.3 nothing Longhaul did was visible there. The display is a small module the plugin loads beside its hooks (`hooks/display.ts`). It works in the terminal and in the panel.
 
-**A status entry**, refreshed after each turn: the account the chat runs on (its name in `accounts.json`, by the chat's `CLAUDE_CONFIG_DIR`, else `main`), its 5-hour and weekly allowance when a fresh reading exists, and the context size, the live window as Claude Code's own status line has it:
+**A status entry**, refreshed after each turn: the account the chat runs on (its name in `accounts.json`, by the chat's `CLAUDE_CONFIG_DIR`, else `default sign-in`), its 5-hour and weekly allowance when a fresh reading exists, and the context size, the live window as Claude Code's own status line has it:
 
 ```text
-work · 5h 62% · week 71% · context 180k
+work · 5h 62% · wk 71% · ctx 180k
 ```
 
-The allowance comes from the readings the status line keeps (the VS Code wrapper and `longhaul pipe` keep them too); without one, the entry shows the account and the context alone. Since 0.3.3 the entry adds `question: /accounts` while this chat's question at a usage limit waits, `carries on at 14:01 on Pro` while a carry-on waits ([At a limit in the VS Code panel](Account-Switching#at-a-limit-in-the-vs-code-panel)), and, last, `update 0.3.4` while a newer Longhaul is out.
+The allowance comes from the readings the status line keeps (the VS Code wrapper and `longhaul pipe` keep them too); without one, the entry shows the account and the context alone. One event at most follows the account (since 0.3.16, in the terminal's status line too): `personal at limit · move to work? /accounts` while this chat's question at a usage limit waits, `personal at limit · carries on 14:01 on work` while a carry-on waits ([At a limit in the VS Code panel](Account-Switching#at-a-limit-in-the-vs-code-panel)), `personal at limit until 14:00 · stopped · /accounts` after a No, `work (moved from personal 11:52)` for an hour after a move, `personal · → work after this turn` while a choice waits, and `personal · message stopped: ~/clients is work's · /accounts` after a folder rule stopped a message. `update 0.3.4` comes last while a newer Longhaul is out.
 
 **A pop-up for each event** of this chat:
 

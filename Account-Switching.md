@@ -204,7 +204,7 @@ A button runs `longhaul answer CHAT QID CHOICE`, which writes the answer beside 
 
 **A rate limit that never stops the turn** no longer holds your next message (since 0.3.7). The panel holds your lines for up to 20 seconds after a rejected `rate_limit_event`, to see whether a limit stop follows. It no longer holds while the account is already at its limit or a question or carry-on is open, and it lets them go as soon as Claude replies or the turn ends with no limit stop.
 
-**The status entry** ends with `question: /accounts` while a question waits, and `carries on at 14:01 on Pro` while a carry-on waits, before `update 0.3.4` when a newer Longhaul is out.
+**The status entry** says it right after the account: `Max at limit · move to Pro? /accounts` while a question waits, and `Max at limit · carries on 14:01 on Pro` while a carry-on waits (since 0.3.16; the terminal's status line uses the same words), with `update 0.3.4` last when a newer Longhaul is out. **`longhaul activity`**, and the Activity page in `/accounts`, list what Longhaul did by itself today and why: the account each chat started on or moved to, and each question, carry-on, stopped message and forgotten limit.
 
 ### What it writes outside `~/.longhaul`
 
