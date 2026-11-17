@@ -162,7 +162,7 @@ Both checks read Claude Code's own records of its running processes (`sessions/<
 
 ### At a limit in the VS Code panel
 
-Since 0.3.3 the panel keeps the work going at a usage limit. Longhaul's wrapper stays in each panel chat to ask and to carry on, in every mode, with nothing to set. To turn that off, put this key in `~/.longhaul/vscode.json`, a file of yours that Longhaul only reads (make it if it is not there):
+Since 0.3.3 the panel keeps the work going at a usage limit. Longhaul's wrapper stays in each panel chat to ask and to carry on, in every mode, with nothing to set. To turn that off, run `longhaul panel pause`, or press **Pause Longhaul in panel chats** on the **Troubleshoot** page of `/accounts` (since 0.3.15); `longhaul panel resume` turns it back on, and `longhaul panel` says which is in force. Either sets this key in `~/.longhaul/vscode.json` and keeps the file's other keys; writing it by hand still works:
 
 ```json
 {"switch_mid_session": false}

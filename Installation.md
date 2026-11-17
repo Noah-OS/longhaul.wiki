@@ -76,7 +76,7 @@ Since 0.3.12 the first line says how many lines are to fix, for example `Longhau
 **The first chat after an install or an update** says what works now, one thing to try, and points to the doctor, once per version, in the terminal and as a pop-up:
 
 ```text
-Longhaul 0.3.12 is on. Working now: checkpoints, auto-compact at 200k tokens and the read guard. Try it: /longhaul:checkpoint, then /clear. Extras: /longhaul:doctor.
+Longhaul 0.3.12 is on. Working now: checkpoints, auto-compact at 400k tokens and the read guard. Try it: /longhaul:checkpoint, then /clear. Extras: /longhaul:doctor.
 ```
 
 It names only what the quick checks found working (the ones that run no program, list no process and ask no network, so the hook stays fast); when one of them is to fix, "Extras" becomes "1 to fix: /longhaul:doctor". Before 0.3.12 it said "7 of 8 quick checks pass", which read as two failures when the misses were extras.

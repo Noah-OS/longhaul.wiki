@@ -43,7 +43,7 @@ Everything Longhaul keeps is under `~/.longhaul` (or the folder `LONGHAUL_HOME` 
 | `accounts.json`, `state.json`, `auth-cache.json`, `locks/<session>.lock` | the advanced feature's accounts (name, folder, email, and the repositories it may be used in, if restricted); the recorded limits and the limit stops already acted on; per account folder, the email `claude auth status` last reported and when (kept 120 s, `LONGHAUL_AUTH_TTL`); the supervisor's empty per-conversation lock files | `longhaul add` and `remove`; the supervisor, `longhaul pipe`, the panel wrapper and `longhaul clear`; the panel wrapper and `longhaul pipe` (an entry goes at `setup`, `remove` or a sign-in made in a panel chat); the supervisor |
 | `.guard.lock`, `.index.lock`, `.advisor.lock`, `.release.lock`, `.seen.lock`, `.trial.lock`, `.autocompact.lock`, `.filter.lock`, `.filter-store.lock`, `.state.lock`, `.folders.lock`, `.auth.lock`, `.accounts.lock`, `.allowed.lock`, `.stops.lock`, `.sign-in-failed.lock`, `.<file>-move.lock` | nothing: empty files the OS locks so that one writer at a time updates a record | the hooks and the commands that write those records; the log and the ledger when they move aside; the advanced feature |
 
-`vscode.json` is yours: Longhaul reads it (`switch_mid_session`, which only `false` turns off; `switch`) and never writes it.
+`vscode.json` is yours: Longhaul reads it (`switch_mid_session`, which only `false` turns off; `switch`), and writes it only when you run `longhaul panel pause` or `resume`, or press the button that runs them: then it sets `switch_mid_session` alone, keeps every other key, and writes the file whole, readable by you alone.
 
 </details>
 

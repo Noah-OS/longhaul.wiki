@@ -20,7 +20,7 @@ A checkpoint is not a copy of the conversation: it is the model's own summary of
 
 ## The context reminder
 
-Every request carries the whole context again, so a long conversation costs more with each turn. When the context passes 200,000 tokens, and again at each further 200,000, Longhaul does two things:
+Every request carries the whole context again, so a long conversation costs more with each turn. When the context passes 400,000 tokens (`LONGHAUL_CHECKPOINT_AT`; 200,000 before 0.3.15, and still in Codex), and again at each further multiple, Longhaul does two things:
 
 - **You see one line** (the terminal shows it; in the VS Code panel the [display](Usage-Report#the-longhaul-display) shows a pop-up): "Longhaul: this conversation's context is about 412k tokens, and every request carries all of it again. To start fresh without losing the thread: /longhaul:checkpoint, then /clear. The checkpoint comes back."
 - **The model is asked** to save a checkpoint at its next natural stopping point, not in the middle of an edit or a test run, and in any case before it ends its turn; then to tell you so in one line, since the VS Code panel shows no hook message; then to carry on.
