@@ -58,6 +58,7 @@ Since 0.3.6, **`longhaul folders NAME`** says where an account may be used and c
 - `--remove PATH` takes one off, matched by real path.
 - `--anywhere` drops the list.
 - `--prefer PATH` (since 0.3.9) makes the account the first choice in that folder, and `--no-prefer PATH` takes it off ([below](#choosing-the-account-yourself)).
+- `--dry-run` (since 0.3.17), with any of these, says what the change would do and writes nothing: where the account may then be used, which folders would be kept for it, and which chats running now or started in the last 7 days would have their next message stopped. `/accounts` shows the same and waits for **Apply**.
 
 Taking the last folder off has the same effect as `--anywhere`. An unknown account, a relative path or a `--remove` that matches nothing writes nothing (exit 2). `/accounts` does the same with buttons on each account's page. Since 0.3.8 `/longhaul:manage` runs it too, each change after your yes in the chat.
 
