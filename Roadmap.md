@@ -13,15 +13,16 @@ Where each part of the plan stands. Dates and version numbers are not promised.
 | Accounts | Reserved folders, the wrong-account stop, `longhaul vscode`, one window per conversation; asking first; the accounts screen; carrying on at a reset | **Done** in 0.2.1 to 0.2.6; `longhaul allow`, `longhaul switch` and the terminal's question in a kept folder in 0.3.2; `/accounts`, the VS Code panel's question at a limit (in a pane, in place of the card first planned), the carry-on at the first reset and the failed sign-in's mark in 0.3.3 |
 | Codex | The checkpoint, the reminders, the guard, the filter in shadow, Auto Model's log, `inspect --agent codex`, `usage`, the doctor's Codex line ([Codex](Codex)) | **Built** in 0.3.2 (the Codex plan's Phases 1 to 4); accounts in Codex, the Advisor there and a Codex model ladder come later |
 | Advisor | A stronger model's review at four decision points | **Built** in 0.2.0, off; its benchmark waits |
-| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.17 released** |
+| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.18 released** |
 | Later | Splitting the code into a package; a full security audit | **Planned** |
 
 ## Releases
 
-**The latest is 0.3.17.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
+**The latest is 0.3.18.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
 
 | Version | What it holds |
 |---|---|
+| [**0.3.18**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.18)<br><sub>2026-11-18</sub> | `longhaul -h` on one screen, with `help COMMAND`, `help hooks` and `help all` for the rest; `login NAME`; `wait` for the mode `never`. `/accounts` shows its accounts at once and fills in the sign-ins as they are checked. |
 | [**0.3.17**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.17)<br><sub>2026-11-17</sub> | Previews before changes: `folders … --dry-run` and `remove … --delete-folder --dry-run`, and `/accounts` shows what a change would do, and which chats it would stop, before it applies it. A chat may run `activity` and `panel`. |
 | [**0.3.16**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.16)<br><sub>2026-11-17</sub> | `longhaul activity` and an Activity page in `/accounts`: what Longhaul did by itself, and why. One status line, the same in the terminal and the VS Code panel, with at most one event after the account. |
 | [**0.3.15**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.15)<br><sub>2026-11-17</sub> | Claude Code chats are compacted at 400,000 tokens, not 200,000 (Codex stays at 200,000). A Troubleshoot page in `/accounts` fixes what is stuck, one Fix button each, and pauses Longhaul in panel chats; `longhaul panel pause` and `resume` do it from a terminal. |
