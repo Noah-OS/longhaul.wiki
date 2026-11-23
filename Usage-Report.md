@@ -9,6 +9,23 @@
 
 The report is read from the conversation's transcript, its subagents' transcripts, the ledger, the guard's record, the output filter's log, the Advisor experiment's trace, and the memory and instruction files on disk. It holds: requests, main conversation and subagents, per model; tokens by kind, input, cache write, cache read and output, the API's own counts, in all and by model; the subagents by agent type and model, with their runs, requests, cache reads and API-price equivalent at Longhaul's price table, so you can see what ran where; the context's first, peak and last size, and every compaction; where the context cost more than its size ([below](#where-the-context-cost-more-than-its-size)); the cache hit ratio from the status line; the five largest tool outputs; calls and output characters per tool; the searches: how many and what share of calls, the longest run of them, the results over 5,000 characters, and whether a CodeGraph or Trail map was seen or called; files read again, and searches repeated, with no edit or compaction in between; what the guard warned about or blocked, and the subagent calls it advised on a long wait; how many subagents were told to finish and report back, and at what size (see [Long subagent runs](Checkpoints#long-subagent-runs)); the output filter's replay and log; each hook's times, since 0.3.2 ([below](#hook-times)); the Advisor's consultations, when there were any; tool and API errors. Numbers, model names, tool names and file paths only, never message text or tool output. Each heading names where its numbers came from and how sure they are: measured, counted, inferred, estimated, or replayed.
 
+### In short
+
+Since 0.3.22 the report starts, right under its Conversation line, with three lines of at most 100 columns, in tokens, from the numbers the sections below hold; nothing new is read for them:
+
+1. What the conversation was: its requests (counted), and the main context's peak and its compactions (measured).
+2. Where most of its tokens went: the largest kind's share (measured), and the tool with the most output (≈ characters / 4, estimated).
+3. **Worth a look**: the one finding with the most tokens, and the section that holds it: a file read again, a read after a compaction, big search results, what the guard caught, the cache written again, or subagents that used more tokens than the main conversation. With none, it says nothing stands out. It names no saving and no cause the sections do not state.
+
+```text
+In short [transcript, from the sections below; ≈ marks tokens estimated as characters / 4]
+  30 requests [counted]; context peak 129,002 tokens, compacted once: 412,000 -> 21,000 [measured]
+  Cache reads: 97% of the tokens [measured]; the most tool output: Read, ≈41,375 tokens [estimated]
+  Worth a look, Read again: /code/app/f1.py, 2 more times, ≈16,250 tokens [inferred]
+```
+
+A line too long drops its least telling parts first, then cuts a long tool name, never where it ran. `/longhaul:inspect` has Claude tell these lines in its own words, each number as given and with its source, then offer the section Worth a look names; a section, or the whole report, comes when you ask. `--json` ends with the picks, one record each: `summary_largest_kind_share`, `summary_top_tool_tokens` and `summary_finding_tokens`.
+
 An excerpt of a real report, from the session that rewrote the README, early on (some lines left out, paths shortened). The guard's line is the old README, read whole:
 
 ```text
