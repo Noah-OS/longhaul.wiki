@@ -13,15 +13,16 @@ Where each part of the plan stands. Dates and version numbers are not promised.
 | Accounts | Reserved folders, the wrong-account stop, `longhaul vscode`, one window per conversation; asking first; the accounts screen; carrying on at a reset | **Done** in 0.2.1 to 0.2.6; `longhaul allow`, `longhaul switch` and the terminal's question in a kept folder in 0.3.2; `/accounts`, the VS Code panel's question at a limit (in a pane, in place of the card first planned), the carry-on at the first reset and the failed sign-in's mark in 0.3.3 |
 | Codex | The checkpoint, the reminders, the guard, the filter in shadow, Auto Model's log, `inspect --agent codex`, `usage`, the doctor's Codex line ([Codex](Codex)) | **Built** in 0.3.2 (the Codex plan's Phases 1 to 4); accounts in Codex, the Advisor there and a Codex model ladder come later |
 | Advisor | A stronger model's review at four decision points | **Built** in 0.2.0, off; its benchmark waits |
-| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.23 released** |
+| Release | The plugin and its marketplace, CI on macOS and Linux, a clean public history | **0.3.24 released** |
 | Later | Splitting the code into a package; a full security audit | **Planned** |
 
 ## Releases
 
-**The latest is 0.3.23.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
+**The latest is 0.3.24.** [All releases](https://github.com/Noah-OS/longhaul/releases) &nbsp;·&nbsp; [Changelog](https://github.com/Noah-OS/longhaul/blob/main/CHANGELOG.md)
 
 | Version | What it holds |
 |---|---|
+| [**0.3.24**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.24)<br><sub>2026-11-24</sub> | `longhaul connections` shows which claude.ai connector or server sign-in each account lacks, from `claude mcp list` on each account, so you add or sign in to each once; it copies nothing. While a cap's question is open, the status line says the cap (`personal at cap 25% · move to work?`), not a limit. |
 | [**0.3.23**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.23)<br><sub>2026-11-24</sub> | A cap per account: `longhaul cap work 25` (or a button in `/accounts`) lets your chats use at most 25% of an account's 5-hour and weekly windows; at its cap it is treated as at its limit until that window resets. MCP servers are shared both ways between the accounts: one added, changed or removed on any account reaches all of them before the next chat. |
 | [**0.3.22**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.22)<br><sub>2026-11-23</sub> | `/longhaul:inspect` starts with three lines in short: what the conversation was, where most of its tokens went, and the one finding worth a look, each number with its source; Claude tells them in its own words and shows a section when you ask. With one account in `auto`, the carry-on names the default sign-in, and `add` refuses the name `main`. |
 | [**0.3.21**](https://github.com/Noah-OS/longhaul/releases/tag/v0.3.21)<br><sub>2026-11-23</sub> | One name for the default sign-in: with one subscription, every screen calls Claude Code's own sign-in the default sign-in (not "Max"), its 5-hour and week use now show in `status` and `/accounts`, and its page offers only what works for it. `status --json` gives each account a `label`. |
