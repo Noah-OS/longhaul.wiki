@@ -66,6 +66,7 @@ Since 0.3.6, **`longhaul folders NAME`** says where an account may be used and c
 - `--remove PATH` takes one off, matched by real path.
 - `--anywhere` drops the list.
 - `--prefer PATH` (since 0.3.9) makes the account the first choice in that folder, and `--no-prefer PATH` takes it off ([below](#choosing-the-account-yourself)).
+- `--keep PATH` (since 0.3.25) keeps a folder for the account while it stays usable everywhere else, and `--no-keep PATH` takes it off ([below](#a-folder-kept-for-some-accounts)).
 - `--dry-run` (since 0.3.17), with any of these, says what the change would do and writes nothing: where the account may then be used, which folders would be kept for it, and which chats running now or started in the last 7 days would have their next message stopped. `/accounts` shows the same and waits for **Apply**.
 
 Taking the last folder off has the same effect as `--anywhere`. An unknown account, a relative path or a `--remove` that matches nothing writes nothing (exit 2). `/accounts` does the same with buttons on each account's page. Since 0.3.8 `/longhaul:manage` runs it too, each change after your yes in the chat.
@@ -92,6 +93,10 @@ longhaul The account kept for ~/work/client (work) is at its limit. Run this con
 ```
 
 It offers only an account allowed anywhere, never one kept for other repositories, that is not at its limit and is signed in as its email. On `y` it runs the conversation there, and allows that chat on that account in that folder for 30 days, as `longhaul allow` does (below), so its prompts go through. On `n`, Enter, or no answer by the reset, it waits, and nothing moves. `auto` never runs a kept folder's chat elsewhere, and `never` asks nothing: both wait for the reset.
+
+### A folder kept for some accounts
+
+Since 0.3.25 an account can keep a folder without being limited to it: `longhaul folders A --keep ~/client-app` and `longhaul folders B --keep ~/client-app` make a chat in `~/client-app`, or in a folder inside it, run only on A or B, and wait for the first reset when both are at their limits; no other account is used there. A and B stay usable everywhere else, for example when another account reaches its limit. A list reserves a folder the same way, but also limits its account to the folders it names, so before 0.3.25 a folder could not be given to two accounts that still cover for a third elsewhere, nor could a second account be let into a folder another account's list reserves without limiting it to that folder: `longhaul folders personal --keep ~/work` now lets `personal` run in `~/work` beside the account kept to it, and anywhere else. `--no-keep PATH` takes one off, matched by real path. The home folder or above it is refused, since it would keep every folder; so is a folder the account may not be used in. It is kept in `accounts.json` as `"kept": ["~/client-app"]`, as written. Every check that reserves a folder reads it too: choosing an account at launch and at a limit, the refusal of a prompt sent on another account, `longhaul use`, `longhaul allow`, the doctor and `--dry-run`, which says which chats running now, or started in the last 7 days, would stop at their next message. `longhaul folders NAME` and `longhaul status` say what each account keeps ("keeps ~/client-app: a chat there runs only on A or B"), and the doctor names an entry that keeps nothing. `/longhaul:manage` runs it after your yes. `/accounts` does not show kept folders yet.
 
 ### Choosing the account yourself
 
